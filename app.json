@@ -160,7 +160,14 @@
     "updates": {
       "enabled": true,
       "checkAutomatically": "ON_LOAD",
-      "fallbackToCacheTimeout": 0
-    }
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/4326d3b5-6893-4cfa-adda-b5625bf984a2"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "4326d3b5-6893-4cfa-adda-b5625bf984a2"
+      }
+    },
+    "owner": "beshr.08"
   }
 }

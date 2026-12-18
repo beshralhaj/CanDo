@@ -1,4 +1,16 @@
-# CanDo
+<p align="center">
+  <img src="assets/logo-512.png" alt="CanDo logo" width="140" height="140">
+</p>
+
+<h1 align="center">CanDo</h1>
+
+<p align="center">
+  <a href="https://github.com/beshralhaj/CanDo/releases/latest"><b>Download the latest APK</b></a>
+  ·
+  <a href="PLAN.md">Roadmap</a>
+  ·
+  <a href="CONTRIBUTING.md">Contributing</a>
+</p>
 
 CanDo is an open-source, offline-first Android productivity app built with React Native (Expo) and SQLite. It features unlimited folders, nested subtasks, Pomodoro timers, habit tracking, calendar views, and local-first privacy with zero artificial paywalls. **Kova**, the built-in AI planning assistant, uses your own API key.
 
@@ -18,6 +30,14 @@ CanDo is an open-source, offline-first Android productivity app built with React
 Tasks also get a custom repeat editor (every N days/weeks/months/years, weekdays, end date or count), voice notes, and manual drag ordering. Calendar adds 3-Day, Multi-Week and Year views. Settings → Backup exports JSON or the raw `.db` file.
 
 Search, Habits and Settings are always in the header; the **+** button (quick add with natural language, a native date/time picker and a 🎙 dictation button) is on every main screen. Reminders can be timed or tied to a place, come with **Snooze 10m · Snooze 1h · Mark done** buttons, can keep re-firing until you respond, or can go to a webhook (ntfy, Home Assistant, Discord, Slack, or IFTTT/Zapier for email).
+
+## Install on your phone
+
+1. On your Android phone, open the [latest release](https://github.com/beshralhaj/CanDo/releases/latest) and download **`CanDo-v….apk`**.
+2. Open the file. If Android asks, allow your browser or file manager to **install unknown apps**.
+3. Tap **Install**. Updates to the app's code arrive automatically over the air; new releases with native changes come as a new APK you install over the old one (your data stays).
+
+Requires Android 7.0 or newer. CanDo has no ads, no accounts and no tracking; all your data stays on the phone.
 
 ## Run it in Expo Go
 
