@@ -1,6 +1,6 @@
 # CanDo
 
-An offline-first, open-source productivity app for Android, built with Expo. All data stays on the device in SQLite, with no accounts and no caps. **Kova**, the built-in AI planning assistant, uses your own API key.
+CanDo is an open-source, offline-first Android productivity app built with React Native (Expo) and SQLite. It features unlimited folders, nested subtasks, Pomodoro timers, habit tracking, calendar views, and local-first privacy with zero artificial paywalls. **Kova**, the built-in AI planning assistant, uses your own API key.
 
 - **Architecture & roadmap:** [PLAN.md](PLAN.md)
 - **Database schema:** [DATABASE.md](DATABASE.md)

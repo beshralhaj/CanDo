@@ -1,5 +1,6 @@
 {
   "name": "cando",
+  "description": "Open-source, offline-first Android productivity app built with React Native (Expo) and SQLite: unlimited folders, nested subtasks, Pomodoro timers, habit tracking, calendar views and local-first privacy with zero artificial paywalls.",
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
