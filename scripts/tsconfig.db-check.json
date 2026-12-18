@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "@/*": ["../src/*"],
+      "expo-crypto": ["./test-stubs/expo-crypto.ts"],
+      "expo-sqlite/kv-store": ["./test-stubs/kv-store.ts"]
+    }
+  }
+}

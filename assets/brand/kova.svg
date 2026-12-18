@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Kova: rounded hexagon (calm, structured) holding a four-point spark (ideas, action). -->
+  <defs>
+    <linearGradient id="kova-bg" x1="64" y1="40" x2="448" y2="472" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2C3E50"/>
+      <stop offset="1" stop-color="#5B7FB5"/>
+    </linearGradient>
+    <radialGradient id="kova-glow" cx="200" cy="150" r="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <path d="M256 44 L439.6 150 L439.6 362 L256 468 L72.4 362 L72.4 150 Z" fill="url(#kova-bg)" stroke="url(#kova-bg)" stroke-width="56" stroke-linejoin="round"/>
+  <path d="M256 44 L439.6 150 L439.6 362 L256 468 L72.4 362 L72.4 150 Z" fill="url(#kova-glow)"/>
+  <path d="M246 128 C258 210 290 242 372 254 C290 266 258 298 246 380 C234 298 202 266 120 254 C202 242 234 210 246 128 Z" fill="#FFFFFF"/>
+  <path d="M356 118 C360 146 370 156 398 160 C370 164 360 174 356 202 C352 174 342 164 314 160 C342 156 352 146 356 118 Z" fill="#FFFFFF" fill-opacity="0.78"/>
+</svg>

@@ -1,0 +1,166 @@
+{
+  "expo": {
+    "name": "CanDo",
+    "slug": "cando",
+    "scheme": "cando",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.cando.mobile"
+    },
+    "android": {
+      "package": "app.cando.mobile",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png",
+        "backgroundColor": "#F8FAFC"
+      },
+      "predictiveBackGestureEnabled": false,
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "data": [
+            {
+              "scheme": "cando"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ],
+      "softwareKeyboardLayoutMode": "resize"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-sqlite",
+        {
+          "enableFTS": true
+        }
+      ],
+      "expo-status-bar",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#F8FAFC",
+          "dark": {
+            "image": "./assets/splash-icon-dark.png",
+            "backgroundColor": "#0E1621"
+          }
+        }
+      ],
+      "expo-secure-store",
+      "expo-sharing",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow CanDo to use the microphone to dictate tasks and record voice notes.",
+          "recordAudioAndroid": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/android-icon-monochrome.png",
+          "color": "#2C3E50",
+          "defaultChannel": "reminders"
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow CanDo to use Face ID to unlock your tasks."
+        }
+      ],
+      "expo-asset",
+      "@react-native-community/datetimepicker",
+      [
+        "expo-quick-actions",
+        {
+          "androidIcons": {
+            "shortcut_add": {
+              "foregroundImage": "./assets/shortcuts/add.png",
+              "backgroundColor": "#F8FAFC"
+            },
+            "shortcut_today": {
+              "foregroundImage": "./assets/shortcuts/today.png",
+              "backgroundColor": "#F8FAFC"
+            },
+            "shortcut_kova": {
+              "foregroundImage": "./assets/shortcuts/kova.png",
+              "backgroundColor": "#F8FAFC"
+            }
+          }
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Allow CanDo to use the microphone to dictate tasks.",
+          "speechRecognitionPermission": "Allow CanDo to turn your speech into tasks."
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "TodayTasks",
+              "label": "CanDo · Today",
+              "description": "Today's tasks with one-tap quick add",
+              "minWidth": "250dp",
+              "minHeight": "180dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "maxResizeWidth": "520dp",
+              "maxResizeHeight": "520dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-preview.png",
+              "updatePeriodMillis": 1800000,
+              "widgetCategory": "home_screen"
+            }
+          ]
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "CanDo uses your location to set up place reminders.",
+          "locationAlwaysAndWhenInUsePermission": "Allow CanDo to remind you about tasks when you arrive at or leave a place, even when the app is closed.",
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": false,
+          "isIosBackgroundLocationEnabled": true,
+          "motionUsagePermission": false
+        }
+      ],
+      "expo-task-manager",
+      "expo-background-task"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "tsconfigPaths": true
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "enabled": true,
+      "checkAutomatically": "ON_LOAD",
+      "fallbackToCacheTimeout": 0
+    }
+  }
+}

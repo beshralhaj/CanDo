@@ -1,0 +1,109 @@
+# CanDo
+
+An offline-first, open-source productivity app for Android, built with Expo. All data stays on the device in SQLite, with no accounts and no caps. **Kova**, the built-in AI planning assistant, uses your own API key.
+
+- **Architecture & roadmap:** [PLAN.md](PLAN.md)
+- **Database schema:** [DATABASE.md](DATABASE.md)
+
+## What's inside
+
+| Tab | What it does |
+|---|---|
+| **Today** | Progress ring, overdue + today's tasks, one-tap habit check-ins, pinned countdowns, focus minutes |
+| **Tasks** | Smart lists plus your own **custom smart lists** (rules for status, priority, lists, tags, due date, sort), folders & lists, each list as **List / Board (drag-and-drop Kanban) / Timeline (Gantt)**, Eisenhower Matrix, Countdowns, Stats, Templates |
+| **Calendar** | Agenda · Day · Week · Month · Gantt, `.ics` subscriptions, completed-tasks calendar |
+| **Focus** | Pomodoro & stopwatch linked to tasks, ambient sound mixer |
+| **Kova** | AI chat with your task context, one-tap Action Cards, project breakdown, auto-scheduling |
+
+Tasks also get a custom repeat editor (every N days/weeks/months/years, weekdays, end date or count), voice notes, and manual drag ordering. Calendar adds 3-Day, Multi-Week and Year views. Settings → Backup exports JSON or the raw `.db` file.
+
+Search, Habits and Settings are always in the header; the **+** button (quick add with natural language, a native date/time picker and a 🎙 dictation button) is on every main screen. Reminders can be timed or tied to a place, come with **Snooze 10m · Snooze 1h · Mark done** buttons, can keep re-firing until you respond, or can go to a webhook (ntfy, Home Assistant, Discord, Slack, or IFTTT/Zapier for email).
+
+## Run it in Expo Go
+
+```bash
+npm install
+```
+
+```bash
+npx expo start
+```
+
+Then scan the QR code with **Expo Go** on your Android phone (or press `a` for an emulator). Every screen works in Expo Go. A few features need the installed APK because Expo Go doesn't ship their native code; in Expo Go they explain themselves instead of crashing:
+
+| Only in the APK | In Expo Go |
+|---|---|
+| Voice capture (🎙) | Explains it and suggests keyboard dictation |
+| App-icon shortcuts (New task · Today · Ask Kova) | Not shown |
+| Home-screen widget “CanDo · Today” | Not available |
+| Place reminders in the background | Checked each time you open the app |
+| Snooze / Mark done from a closed app | Work while the app is running |
+| Webhook reminders in the background (~15 min) | Sent while the app is open |
+
+See [PLAN.md §6](PLAN.md) for the full table.
+
+**Add the widget (APK):** long-press your home screen → Widgets → CanDo → drag **CanDo · Today** out.
+
+Deep link quick add:
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d "cando://add?text=Call%20Sam%20tomorrow%203pm"
+```
+
+## Set up Kova (bring your own key)
+
+1. Open **Settings → Kova AI** (or tap *Add API key* on the Kova tab).
+2. Pick a provider: **Google Gemini**, **OpenAI** or **Anthropic Claude**.
+3. Tap **Get a key** to open the provider's key page, create a key, and paste it in. Tap **Save key**.
+4. Choose a model (defaults: `gemini-4-hydrogen`, `gpt-6.2-sol`, `claude-sonnet-5-5`) or type any **custom model ID** your key can use.
+5. Tap **Test connection**. A green line means you're ready.
+
+Keys are stored only in the device keystore via `expo-secure-store`: never in SQLite, backups or logs, and never displayed in full. Kova sends requests straight from your phone to the provider. Choose what it can see (tasks, lists, habits) with the *Share* toggles. Without a key, or when offline, anything you type on the Kova tab is parsed locally and offered as a task.
+
+Anthropic requests use the Messages API with `anthropic-version: 2026-10-21` and send no `temperature` / `top_p` / `top_k`.
+
+## Build an installable APK
+
+```bash
+npm install -g eas-cli
+```
+
+```bash
+eas login
+```
+
+```bash
+eas build -p android --profile preview
+```
+
+The `preview` profile in [eas.json](eas.json) produces an `.apk` you can install directly (download it from the link EAS prints). Use `--profile production` for a Play Store `.aab`. The first build asks to create an EAS project and an Android keystore; accept both.
+
+## Checks
+
+```bash
+npm run typecheck && npm run lint && npm run check:db && npm run check:nlp && npm run check:perf && npx expo-doctor
+```
+
+`check:db` runs the real migrations and repositories for all phases against Node's SQLite, plus a mocked-network check of the exact requests Kova sends to each provider. `check:perf` seeds 50,000 tasks and checks every screen's queries against a time budget. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+```bash
+npx expo export --platform android
+```
+
+## Over-the-air updates
+
+`expo-updates` is installed with `runtimeVersion` tied to the app version, and `eas.json` has `preview` / `production` channels. To turn OTA on, link your Expo account once:
+
+```bash
+npx eas-cli@latest update:configure
+```
+
+Then publish JS-only fixes with `npx eas-cli@latest update --channel preview`. Until it's configured, builds simply run their bundled code. For F-Droid, see [docs/FDROID.md](docs/FDROID.md).
+
+## Brand, icons & sounds
+
+The mark (slate `#2C3E50` swoosh “C” with a checkmark on `#F8FAFC`) is generated by `scripts/generate-brand.mjs`. Run `npm run icons` to regenerate the SVGs in `assets/brand/` and every PNG that `app.json` references. The default **CanDo** theme uses the same palette; 43 other presets live in Settings → Appearance. Ambient loops in `assets/sounds/` are generated by `node scripts/generate-sounds.mjs`.
+
+## License
+
+MIT

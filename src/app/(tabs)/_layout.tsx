@@ -1,0 +1,87 @@
+import { Ionicons } from '@expo/vector-icons';
+import { Tabs } from 'expo-router/js-tabs';
+import { useQuickActionRouting } from 'expo-quick-actions/router';
+import { useEffect } from 'react';
+import { StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { HeaderActions } from '@/components/ui/HeaderActions';
+import { KovaGlyph } from '@/features/ai/KovaAvatar';
+import { setupQuickActions } from '@/features/shortcuts/quickActions';
+import { useTheme } from '@/theme/useTheme';
+
+/** Five core tabs. Search, Habits and Settings live in every tab header. */
+export default function TabsLayout() {
+  const theme = useTheme();
+  // App-icon shortcuts (New task / Today / Ask Kova) navigate via params.href.
+  useQuickActionRouting();
+  useEffect(() => {
+    void setupQuickActions();
+  }, []);
+  const c = theme.colors;
+  const insets = useSafeAreaInsets();
+  return (
+    <Tabs
+      screenOptions={{
+        headerShadowVisible: false,
+        headerStyle: { backgroundColor: c.background },
+        headerTintColor: c.text,
+        headerTitleStyle: { fontWeight: '800', fontSize: 20, letterSpacing: -0.3 },
+        headerTitleAlign: 'left',
+        headerRight: () => <HeaderActions />,
+        sceneStyle: { backgroundColor: c.background },
+        tabBarActiveTintColor: c.primary,
+        tabBarInactiveTintColor: c.textFaint,
+        tabBarLabelStyle: styles.label,
+        tabBarStyle: {
+          backgroundColor: c.tabBar,
+          borderTopColor: c.border,
+          borderTopWidth: StyleSheet.hairlineWidth,
+          height: 60 + insets.bottom,
+          paddingTop: 6,
+          elevation: 0,
+        },
+      }}
+    >
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: 'Today',
+          tabBarIcon: ({ color, focused, size }) => <Ionicons name={focused ? 'sunny' : 'sunny-outline'} size={size} color={color as string} />,
+        }}
+      />
+      <Tabs.Screen
+        name="lists"
+        options={{
+          title: 'Tasks',
+          tabBarIcon: ({ color, focused, size }) => <Ionicons name={focused ? 'checkbox' : 'checkbox-outline'} size={size} color={color as string} />,
+        }}
+      />
+      <Tabs.Screen
+        name="calendar"
+        options={{
+          title: 'Calendar',
+          tabBarIcon: ({ color, focused, size }) => <Ionicons name={focused ? 'calendar' : 'calendar-outline'} size={size} color={color as string} />,
+        }}
+      />
+      <Tabs.Screen
+        name="focus"
+        options={{
+          title: 'Focus',
+          tabBarIcon: ({ color, focused, size }) => <Ionicons name={focused ? 'timer' : 'timer-outline'} size={size} color={color as string} />,
+        }}
+      />
+      <Tabs.Screen
+        name="kova"
+        options={{
+          title: 'Kova',
+          tabBarIcon: ({ color, size }) => <KovaGlyph size={size} color={color as string} />,
+        }}
+      />
+    </Tabs>
+  );
+}
+
+const styles = StyleSheet.create({
+  label: { fontSize: 11, fontWeight: '600', marginBottom: 2 },
+});
