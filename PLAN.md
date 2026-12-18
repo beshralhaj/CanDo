@@ -22,8 +22,9 @@
 | Header mark (≤32px) | `assets/brand/logo-small.svg` (24) | `assets/logo-24.png`, `assets/logo-24@3x.png` |
 | Android adaptive icon | `adaptive-foreground.svg`, `adaptive-background.svg`, `adaptive-monochrome.svg` | `android-icon-*.png` (1024) |
 | In-app | `src/components/Logo.tsx` (react-native-svg, same geometry) | n/a |
+| Logo with name | `assets/brand/source/cando-logo-reference.png` (original) | `assets/brand/cando-logo-full.png` (README) |
 
-Mark: a slate-charcoal `#2C3E50` swoosh “C” with a checkmark on off-white `#F8FAFC`. Geometry lives in `scripts/generate-brand.mjs`, which writes the SVGs and `src/theme/brandMark.ts` (used by `<Logo/>`). `npm run icons` regenerates SVGs and every PNG (icon, adaptive layers, splash light/dark, shortcut icons, widget preview). The default **CanDo** theme uses the same palette; the original indigo look is kept as the **Electric** preset.
+Mark: a slate-charcoal `#2C3E50` two-stroke swoosh “C” with a checkmark on off-white `#F8FAFC`. `scripts/trace-logo.mjs` traces it from the original logo (potrace) into `assets/brand/source/mark.json`; `scripts/generate-brand.mjs` turns that into the SVGs and `src/theme/brandMark.ts` (used by `<Logo/>`). `npm run icons` regenerates SVGs and every PNG (icon, adaptive layers, splash light/dark, shortcut icons, widget preview). The default **CanDo** theme uses the same palette; the original indigo look is kept as the **Electric** preset.
 
 ## 3. Folder structure
 

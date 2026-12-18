@@ -11,7 +11,7 @@ interface LogoProps {
 }
 
 /**
- * CanDo brand mark (swoosh "C" + checkmark), drawn natively so it is crisp at any size.
+ * CanDo brand mark (two-stroke swoosh "C" + checkmark, traced from the reference logo), drawn natively so it is crisp at any size.
  * Geometry is shared with assets/brand/*.svg via `BRAND_MARK` (scripts/generate-brand.mjs).
  */
 export function Logo({ size = 24, color = BRAND_MARK.ink, tile = false }: LogoProps) {
@@ -21,9 +21,9 @@ export function Logo({ size = 24, color = BRAND_MARK.ink, tile = false }: LogoPr
     <Svg width={size} height={size} viewBox="0 0 512 512" accessibilityLabel="CanDo">
       {tile ? <Rect width={512} height={512} rx={112} fill={BRAND_MARK.paper} /> : null}
       <G transform={`translate(${offset} ${offset}) scale(${scale})`} fill={color}>
-        <Path d={BRAND_MARK.outer} />
-        <Path d={BRAND_MARK.inner} />
-        <Path d={BRAND_MARK.check} />
+        {BRAND_MARK.paths.map((d, i) => (
+          <Path key={i} d={d} />
+        ))}
       </G>
     </Svg>
   );
