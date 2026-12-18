@@ -33,7 +33,7 @@ Then scan the QR code with **Expo Go** on your Android phone (or press `a` for a
 
 | Only in the APK | In Expo Go |
 |---|---|
-| Voice capture (🎙) | Explains it and suggests keyboard dictation |
+| Voice capture | Explains it and suggests keyboard dictation |
 | App-icon shortcuts (New task · Today · Ask Kova) | Not shown |
 | Home-screen widget “CanDo · Today” | Not available |
 | Place reminders in the background | Checked each time you open the app |
