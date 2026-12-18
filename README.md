@@ -29,7 +29,7 @@ CanDo is an open-source, offline-first Android productivity app built with React
 
 Tasks also get a custom repeat editor (every N days/weeks/months/years, weekdays, end date or count), voice notes, and manual drag ordering. Calendar adds 3-Day, Multi-Week and Year views. Settings → Backup exports JSON or the raw `.db` file.
 
-Search, Habits and Settings are always in the header; the **+** button (quick add with natural language, a native date/time picker and a 🎙 dictation button) is on every main screen. Reminders can be timed or tied to a place, come with **Snooze 10m · Snooze 1h · Mark done** buttons, can keep re-firing until you respond, or can go to a webhook (ntfy, Home Assistant, Discord, Slack, or IFTTT/Zapier for email).
+Search, Habits and Settings are always in the header; the **+** button (quick add with natural language, a native date/time picker and a dictation button) is on every main screen. Reminders can be timed or tied to a place, come with **Snooze 10m · Snooze 1h · Mark done** buttons, can keep re-firing until you respond, or can go to a webhook (ntfy, Home Assistant, Discord, Slack, or IFTTT/Zapier for email).
 
 ## Install on your phone
 
