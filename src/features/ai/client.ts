@@ -58,7 +58,12 @@ async function postJson(url: string, headers: Record<string, string>, body: unkn
   signal?.addEventListener('abort', onAbort);
   let res: Response;
   try {
-    res = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body), signal: controller.signal });
+    res = await fetch(url, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...headers },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
   } catch (e) {
     if (signal?.aborted) throw new AiError('cancelled', 'Cancelled.');
     if (e instanceof Error && e.name === 'AbortError') throw new AiError('timeout', 'The AI provider took too long to answer.');
@@ -94,7 +99,10 @@ async function callGemini(req: ChatRequest): Promise<string> {
   };
   if (json.promptFeedback?.blockReason) throw new AiError('blocked', 'Gemini declined to answer this request.');
   const parts = json.candidates?.[0]?.content?.parts ?? [];
-  const text = parts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('');
+  const text = parts
+    .filter((p) => !p.thought && typeof p.text === 'string')
+    .map((p) => p.text)
+    .join('');
   if (!text.trim()) throw new AiError('bad_response', 'Gemini returned an empty answer.');
   return text;
 }
@@ -130,7 +138,10 @@ async function callAnthropic(req: ChatRequest): Promise<string> {
     },
     req.signal,
   )) as { content?: { type: string; text?: string }[]; stop_reason?: string };
-  const text = (json.content ?? []).filter((b) => b.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('');
+  const text = (json.content ?? [])
+    .filter((b) => b.type === 'text' && typeof b.text === 'string')
+    .map((b) => b.text)
+    .join('');
   if (!text.trim()) {
     if (json.stop_reason === 'refusal') throw new AiError('blocked', 'Claude declined to answer this request.');
     throw new AiError('bad_response', 'Claude returned an empty answer.');

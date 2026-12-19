@@ -8,7 +8,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { addDays, startOfDay } from 'date-fns';
 
 import { migrateDbIfNeeded } from '../src/db/database';
-import { applyAddTask, applyReschedule, countTasks, extractActions, resolveRef, type AddTaskAction } from '../src/features/ai/actions';
+import { applyAction, applyAddTask, applyReschedule, countTasks, extractActions, resolveRef, type AddTaskAction } from '../src/features/ai/actions';
 import { buildContext, taskRef } from '../src/features/ai/context';
 import { createBackup, parseBackup, restoreBackup, summariseBackup } from '../src/features/backup/backup';
 import { createSection, getBoard, moveTaskToColumn } from '../src/features/board/boardRepository';
@@ -442,6 +442,24 @@ async function main() {
   await deleteTag(db, studyTag);
   assert.equal(await getTagDetail(db, studyTag), null);
   assert.ok(await getTask(db, studyTask), 'deleting a tag keeps its tasks');
+  // Kova complete / update actions.
+  const kTask = await createTaskFromText(db, 'Email the coach');
+  assert.ok(kTask);
+  const kRef = taskRef(kTask);
+  const kParsed = extractActions(
+    `Done!\n\`\`\`cando-actions\n{"actions":[{"type":"update","ref":"[${kRef}]","priority":3,"tags":["#clubs"],"notes":"Ask about Saturday"},{"type":"complete","ref":"${kRef}"},{"type":"update","ref":"${kRef}"}]}\n\`\`\``,
+  );
+  assert.equal(kParsed.actions.length, 2, 'update with no changes is dropped');
+  await applyAction(db, kParsed.actions[0]);
+  const kAfter = await getTask(db, kTask);
+  assert.equal(kAfter?.priority, 3);
+  assert.match(kAfter?.notes ?? '', /Ask about Saturday/);
+  assert.ok((await getTagDetails(db)).some((t) => t.name === 'clubs' && t.openCount === 1));
+  await applyAction(db, kParsed.actions[1]);
+  assert.equal((await getTask(db, kTask))?.status, 1, 'complete action marks done');
+  await assert.rejects(applyAction(db, { type: 'update', ref: 'ffffffff', title: 'x', priority: null, list: null, tags: [], notes: null, reason: null }), /no longer exists/);
+  console.log('✓ Kova complete / update actions');
+
   console.log('✓ tags with notes: create, count, clash check, rename, delete keeps tasks');
 
   console.log('\nAll feature checks passed.');

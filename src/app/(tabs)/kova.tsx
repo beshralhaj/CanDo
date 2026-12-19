@@ -1,11 +1,22 @@
 import { Ionicons } from '@expo/vector-icons';
-import { format } from 'date-fns';
 import { useNetworkState } from 'expo-network';
 import { router } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import Storage from 'expo-sqlite/kv-store';
-import { useRef, useState } from 'react';
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Alert,
+  Animated,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type ScrollViewInstance,
+} from 'react-native';
 
 import { Markdown } from '@/components/Markdown';
 import { MicButton } from '@/components/MicButton';
@@ -13,6 +24,7 @@ import { ActionCards } from '@/components/kova/ActionCards';
 import { Button } from '@/components/ui/Button';
 import { ListItem } from '@/components/ui/ListItem';
 import { Sheet } from '@/components/ui/Sheet';
+import { ThemedSwitch } from '@/components/ui/ThemedSwitch';
 import { getPreference } from '@/db/preferences';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { useMutation } from '@/hooks/useMutation';
@@ -21,13 +33,22 @@ import { extractActions } from '@/features/ai/actions';
 import { useAiPrefsStore } from '@/features/ai/aiPrefsStore';
 import { AiError, sendChat, type ChatMessage } from '@/features/ai/client';
 import { buildContext } from '@/features/ai/context';
-import { addMessage, createConversation, deleteAllConversations, deleteConversation, getConversations, getMessages } from '@/features/ai/conversationRepository';
+import {
+  addMessage,
+  createConversation,
+  deleteAllConversations,
+  deleteConversation,
+  getConversations,
+  getMessages,
+} from '@/features/ai/conversationRepository';
 import { getApiKey, useAiKeysStore } from '@/features/ai/keyStore';
-import { kovaSystemPrompt, QUICK_PROMPTS } from '@/features/ai/prompts';
+import { FOLLOW_UPS, kovaSystemPrompt, QUICK_PROMPTS } from '@/features/ai/prompts';
+import { getFocusSummary } from '@/features/focus/focusRepository';
 import { PROVIDER_ORDER, PROVIDERS } from '@/features/ai/providers';
 import { parseTaskInput } from '@/features/tasks/nlp/parseTaskInput';
-import { createTaskFromText } from '@/features/tasks/taskRepository';
+import { createTaskFromText, getSmartListCounts } from '@/features/tasks/taskRepository';
 import { useVoiceCapture } from '@/features/voice/useVoiceCapture';
+import { addDays, format, startOfDay } from 'date-fns';
 import { invalidateData } from '@/stores/dataStore';
 import { alpha } from '@/theme/color';
 import { radius, spacing, typography } from '@/theme/tokens';
@@ -57,7 +78,11 @@ function errorHelp(e: unknown): { title: string; message: string; settings: bool
         return { title: 'Rate limit or quota reached', message: e.message, settings: false };
       case 'network':
       case 'timeout':
-        return { title: 'Can’t reach the AI provider', message: 'Check your connection and try again. You can still add tasks locally below.', settings: false };
+        return {
+          title: 'Can’t reach the AI provider',
+          message: 'Check your connection and try again. You can still add tasks locally below.',
+          settings: false,
+        };
       case 'blocked':
         return { title: 'The provider declined this request', message: e.message, settings: false };
       case 'cancelled':
@@ -90,6 +115,7 @@ export default function KovaScreen() {
   const [fallback, setFallback] = useState<string | null>(null);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [providerOpen, setProviderOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
   const [applied, setApplied] = useState<Record<string, string>>(loadApplied);
   const abortRef = useRef<AbortController | null>(null);
   const scrollRef = useRef<ScrollViewInstance>(null);
@@ -165,7 +191,12 @@ export default function KovaScreen() {
   return (
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}>
       <View style={[styles.toolbar, { borderBottomColor: c.border }]}>
-        <Pressable onPress={() => setProviderOpen(true)} style={[styles.pill, { backgroundColor: c.fill }]} accessibilityRole="button" accessibilityLabel={`Provider ${PROVIDERS[provider].name}, model ${model}. Change`}>
+        <Pressable
+          onPress={() => setProviderOpen(true)}
+          style={[styles.pill, { backgroundColor: c.fill }]}
+          accessibilityRole="button"
+          accessibilityLabel={`Provider ${PROVIDERS[provider].name}, model ${model}. Change`}
+        >
           <View style={[styles.pillDot, { backgroundColor: hasKey ? PROVIDERS[provider].color : c.textFaint }]} />
           <Text style={[typography.caption, { color: c.text, fontWeight: '700' }]}>{PROVIDERS[provider].short}</Text>
           <Text style={[typography.caption, styles.pillModel, { color: c.textMuted }]} numberOfLines={1}>
@@ -179,17 +210,22 @@ export default function KovaScreen() {
         <ToolbarIcon icon="create-outline" label="New chat" onPress={newChat} />
       </View>
 
-      <ScrollView ref={scrollRef} contentContainerStyle={styles.chat} keyboardShouldPersistTaps="handled" onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}>
+      <ScrollView
+        ref={scrollRef}
+        contentContainerStyle={styles.chat}
+        keyboardShouldPersistTaps="handled"
+        onContentSizeChange={() => scrollRef.current?.scrollToEnd({ animated: true })}
+      >
         {list.length === 0 && !fallback ? (
           <Welcome
             ready={canChat}
             offline={offline}
             needsKey={keysLoaded && !hasKey}
-            onPrompt={(p) => (p.endsWith(': ') ? setInput(p) : void send(p))}
+            onPrompt={(p) => (p.endsWith(': ') || p.endsWith('\n') ? setInput(p) : void send(p))}
           />
         ) : null}
 
-        {list.map((m) =>
+        {list.map((m, i) =>
           m.role === 'user' ? (
             <View key={m.id} style={[styles.userBubble, { backgroundColor: c.primary }]}>
               <Text style={[typography.body, { color: c.primaryText }]} selectable>
@@ -197,15 +233,26 @@ export default function KovaScreen() {
               </Text>
             </View>
           ) : (
-            <AssistantMessage key={m.id} id={m.id} content={m.content} createdAt={m.createdAt} applied={applied} onApplied={markApplied} />
+            <AssistantMessage
+              key={m.id}
+              id={m.id}
+              content={m.content}
+              createdAt={m.createdAt}
+              applied={applied}
+              onApplied={markApplied}
+              followUps={i === list.length - 1 && !sending && canChat ? FOLLOW_UPS : null}
+              onFollowUp={(t) => void send(t)}
+            />
           ),
         )}
 
         {sending ? (
           <View style={styles.thinking}>
             <KovaAvatar size={28} />
-            <ActivityIndicator color={c.primary} />
-            <Text style={[typography.callout, styles.flex, { color: c.textMuted }]}>Kova is thinking…</Text>
+            <View style={[styles.thinkingBubble, { backgroundColor: c.surface }]}>
+              <TypingDots />
+            </View>
+            <View style={styles.flex} />
             <Button label="Stop" variant="ghost" small onPress={() => abortRef.current?.abort()} />
           </View>
         ) : null}
@@ -222,49 +269,83 @@ export default function KovaScreen() {
           </View>
         ) : null}
 
-        {fallback ? <LocalFallback text={fallback} offline={offline} needsKey={!hasKey} onDone={() => setFallback(null)} onAdd={(t) => mutate((d) => createTaskFromText(d, t, { listId: getPreference('defaultListId') }))} /> : null}
+        {fallback ? (
+          <LocalFallback
+            text={fallback}
+            offline={offline}
+            needsKey={!hasKey}
+            onDone={() => setFallback(null)}
+            onAdd={(t) => mutate((d) => createTaskFromText(d, t, { listId: getPreference('defaultListId') }))}
+          />
+        ) : null}
       </ScrollView>
 
-      <View style={[styles.contextRow]}>
-        <Text style={[typography.caption, { color: c.textFaint }]}>Share:</Text>
-        {(['tasks', 'lists', 'habits'] as const).map((k) => (
-          <Pressable
-            key={k}
-            onPress={() => setContext({ [k]: !context[k] })}
-            style={[styles.ctxChip, { backgroundColor: context[k] ? c.primarySoft : 'transparent', borderColor: context[k] ? c.primarySoft : c.border }]}
-            accessibilityRole="switch"
-            accessibilityState={{ checked: context[k] }}
-            accessibilityLabel={`Share ${k} with Kova`}
-          >
-            <Ionicons name={context[k] ? 'checkmark' : 'close'} size={12} color={context[k] ? c.primary : c.textFaint} />
-            <Text style={[typography.caption, { color: context[k] ? c.primary : c.textMuted, fontWeight: '600' }]}>{k[0].toUpperCase() + k.slice(1)}</Text>
-          </Pressable>
-        ))}
-      </View>
-
-      <View style={[styles.composer, { borderTopColor: c.border, backgroundColor: c.background }]}>
-        <MicButton voice={voice} />
-        <TextInput
-          value={voice.listening && voice.partial ? `${input}${input ? ' ' : ''}${voice.partial}` : input}
-          editable={!voice.listening}
-          onChangeText={setInput}
-          placeholder={voice.listening ? 'Listening…' : canChat ? 'Ask Kova anything…' : 'Type a task — Kova will add it locally'}
-          placeholderTextColor={c.textFaint}
-          multiline
-          style={[typography.body, styles.input, { color: c.text, backgroundColor: c.fill }]}
-          accessibilityLabel="Message Kova"
-          maxLength={4000}
-        />
+      <View style={styles.contextRow}>
         <Pressable
-          onPress={() => void send(input)}
-          disabled={!input.trim() || sending}
-          style={[styles.send, { backgroundColor: input.trim() && !sending ? c.primary : c.fill }]}
+          onPress={() => setShareOpen(true)}
+          style={[styles.ctxChip, { borderColor: c.border }]}
           accessibilityRole="button"
-          accessibilityLabel="Send"
+          accessibilityHint="Choose what Kova can see"
         >
-          <Ionicons name="arrow-up" size={20} color={input.trim() && !sending ? c.primaryText : c.textFaint} />
+          <Ionicons name={context.tasks || context.lists || context.habits ? 'eye-outline' : 'eye-off-outline'} size={13} color={c.textMuted} />
+          <Text style={[typography.caption, { color: c.textMuted, fontWeight: '600' }]}>
+            {(['tasks', 'lists', 'habits'] as const).filter((k) => context[k]).length === 0
+              ? 'Kova can’t see your data'
+              : `Kova sees: ${(['tasks', 'lists', 'habits'] as const)
+                  .filter((k) => context[k])
+                  .map((k) => (k === 'lists' ? 'lists & tags' : k))
+                  .join(', ')}`}
+          </Text>
+          <Ionicons name="chevron-down" size={12} color={c.textFaint} />
         </Pressable>
       </View>
+
+      <View style={[styles.composer, { backgroundColor: c.background }]}>
+        <View style={[styles.composerPill, { backgroundColor: c.surface, borderColor: c.border }]}>
+          <MicButton voice={voice} />
+          <TextInput
+            value={voice.listening && voice.partial ? `${input}${input ? ' ' : ''}${voice.partial}` : input}
+            editable={!voice.listening}
+            onChangeText={setInput}
+            placeholder={voice.listening ? 'Listening…' : canChat ? 'Ask Kova anything…' : 'Type a task — Kova will add it locally'}
+            placeholderTextColor={c.textFaint}
+            multiline
+            style={[typography.body, styles.input, { color: c.text }]}
+            accessibilityLabel="Message Kova"
+            maxLength={4000}
+          />
+          <Pressable
+            onPress={() => void send(input)}
+            disabled={!input.trim() || sending}
+            style={[styles.send, { backgroundColor: input.trim() && !sending ? c.primary : c.fill }]}
+            accessibilityRole="button"
+            accessibilityLabel="Send"
+          >
+            <Ionicons name="arrow-up" size={20} color={input.trim() && !sending ? c.primaryText : c.textFaint} />
+          </Pressable>
+        </View>
+      </View>
+
+      <Sheet visible={shareOpen} title="What Kova can see" onClose={() => setShareOpen(false)}>
+        <Text style={[typography.callout, styles.sheetIntro, { color: c.textMuted }]}>
+          Only what you switch on is sent to your AI provider with each message. Nothing else leaves your phone.
+        </Text>
+        {(
+          [
+            ['tasks', 'Tasks', 'Overdue, today, next 7 days, unscheduled, done today, calendar events'],
+            ['lists', 'Lists & tags', 'List names, tags and your notes on each tag'],
+            ['habits', 'Habits', 'Today’s habits and streaks'],
+          ] as const
+        ).map(([k, title, subtitle], i) => (
+          <ListItem
+            key={k}
+            title={title}
+            subtitle={subtitle}
+            last={i === 2}
+            right={<ThemedSwitch value={context[k]} onValueChange={(v) => setContext({ [k]: v })} accessibilityLabel={`Share ${title} with Kova`} />}
+          />
+        ))}
+      </Sheet>
 
       <Sheet visible={providerOpen} title="AI provider" onClose={() => setProviderOpen(false)}>
         {PROVIDER_ORDER.map((p, i) => (
@@ -355,46 +436,145 @@ export default function KovaScreen() {
 function ToolbarIcon({ icon, label, onPress }: { icon: 'add-circle-outline' | 'time-outline' | 'create-outline'; label: string; onPress: () => void }) {
   const theme = useTheme();
   return (
-    <Pressable onPress={onPress} hitSlop={6} style={({ pressed }) => [styles.toolIcon, pressed && { backgroundColor: theme.colors.fill }]} accessibilityRole="button" accessibilityLabel={label}>
+    <Pressable
+      onPress={onPress}
+      hitSlop={6}
+      style={({ pressed }) => [styles.toolIcon, pressed && { backgroundColor: theme.colors.fill }]}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+    >
       <Ionicons name={icon} size={22} color={theme.colors.text} />
     </Pressable>
   );
 }
 
-function AssistantMessage({ id, content, createdAt, applied, onApplied }: { id: string; content: string; createdAt: number; applied: Record<string, string>; onApplied: (key: string, taskId: string) => void }) {
+function AssistantMessage({
+  id,
+  content,
+  createdAt,
+  applied,
+  onApplied,
+  followUps,
+  onFollowUp,
+}: {
+  id: string;
+  content: string;
+  createdAt: number;
+  applied: Record<string, string>;
+  onApplied: (key: string, taskId: string) => void;
+  followUps: readonly string[] | null;
+  onFollowUp: (text: string) => void;
+}) {
   const theme = useTheme();
+  const c = theme.colors;
   const { text, actions } = extractActions(content);
   return (
     <View style={styles.assistant}>
       <KovaAvatar size={28} />
       <View style={styles.flex}>
         {text ? (
-          <View style={[styles.assistantBubble, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+          <View style={[styles.assistantBubble, { backgroundColor: c.surface }]}>
             <Markdown source={text} />
           </View>
         ) : null}
         {actions.length > 0 ? <ActionCards messageId={id} actions={actions} applied={applied} onApplied={onApplied} /> : null}
-        <Text style={[typography.caption, styles.time, { color: theme.colors.textFaint }]}>{format(createdAt, 'HH:mm')}</Text>
+        <Text style={[typography.caption, styles.time, { color: c.textFaint }]}>{format(createdAt, 'HH:mm')}</Text>
+        {followUps ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.followUps}>
+            {followUps.map((f) => (
+              <Pressable
+                key={f}
+                onPress={() => onFollowUp(f)}
+                style={({ pressed }) => [styles.followUp, { borderColor: alpha(c.primary, 0.35), backgroundColor: pressed ? c.primarySoft : 'transparent' }]}
+                accessibilityRole="button"
+              >
+                <Text style={[typography.caption, { color: c.primary, fontWeight: '700' }]}>{f}</Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        ) : null}
       </View>
     </View>
   );
 }
 
+/** Three pulsing dots while Kova replies. */
+function TypingDots() {
+  const c = useTheme().colors;
+  const [dots] = useState(() => [0, 1, 2].map(() => new Animated.Value(0.3)));
+  useEffect(() => {
+    const loops = dots.map((v, i) =>
+      Animated.loop(
+        Animated.sequence([
+          Animated.delay(i * 160),
+          Animated.timing(v, { toValue: 1, duration: 320, useNativeDriver: true }),
+          Animated.timing(v, { toValue: 0.3, duration: 320, useNativeDriver: true }),
+          Animated.delay((2 - i) * 160),
+        ]),
+      ),
+    );
+    loops.forEach((l) => l.start());
+    return () => loops.forEach((l) => l.stop());
+  }, [dots]);
+  return (
+    <View style={styles.dots} accessibilityLabel="Kova is thinking">
+      {dots.map((v, i) => (
+        <Animated.View key={i} style={[styles.dot, { backgroundColor: c.primary, opacity: v }]} />
+      ))}
+    </View>
+  );
+}
+
+function greetingFor(hour: number): string {
+  if (hour < 5) return 'Up late?';
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
 function Welcome({ ready, offline, needsKey, onPrompt }: { ready: boolean; offline: boolean; needsKey: boolean; onPrompt: (prompt: string) => void }) {
   const theme = useTheme();
   const c = theme.colors;
+  // Today at a glance, computed on the phone (no AI call).
+  const { data: glance } = useDbQuery(async (db) => {
+    const start = startOfDay(new Date()).getTime();
+    const counts = await getSmartListCounts(db, ['today']);
+    const overdue = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM tasks WHERE status = 0 AND deleted_at IS NULL AND due_at < ?', start);
+    const done = await db.getFirstAsync<{ n: number }>('SELECT COUNT(*) AS n FROM tasks WHERE status = 1 AND deleted_at IS NULL AND completed_at >= ?', start);
+    const focus = await getFocusSummary(db, start, addDays(new Date(start), 1).getTime());
+    return { today: counts.today ?? 0, overdue: overdue?.n ?? 0, done: done?.n ?? 0, focusMin: Math.round(focus.focusSec / 60) };
+  }, []);
+  const stats = [
+    { label: 'Today', value: glance?.today ?? 0, color: c.primary },
+    { label: 'Overdue', value: glance?.overdue ?? 0, color: (glance?.overdue ?? 0) > 0 ? c.danger : c.textMuted },
+    { label: 'Done', value: glance?.done ?? 0, color: c.success },
+    { label: 'Focus min', value: glance?.focusMin ?? 0, color: c.accent },
+  ];
   return (
     <View style={styles.welcome}>
-      <KovaAvatar size={72} />
-      <Text style={[typography.title, { color: c.text }]}>Hi, I’m Kova</Text>
-      <Text style={[typography.callout, styles.center, { color: c.textMuted }]}>
-        Your planning partner. I can see your tasks (only what you share below), break big goals into steps, and fit work into your free time.
-      </Text>
+      <View style={styles.hello}>
+        <KovaAvatar size={52} />
+        <View style={styles.flex}>
+          <Text style={[typography.title, { color: c.text }]}>{greetingFor(new Date().getHours())}</Text>
+          <Text style={[typography.callout, { color: c.textMuted }]}>I’m Kova. I plan, prioritise and schedule with you.</Text>
+        </View>
+      </View>
+
+      <View style={[styles.glance, { backgroundColor: c.surface, borderColor: c.border }]}>
+        {stats.map((st) => (
+          <View key={st.label} style={styles.glanceItem}>
+            <Text style={[typography.title, { color: st.color }]}>{st.value}</Text>
+            <Text style={[typography.caption, { color: c.textMuted }]}>{st.label}</Text>
+          </View>
+        ))}
+      </View>
+
       {needsKey ? (
         <View style={[styles.notice, styles.full, { backgroundColor: c.primarySoft, borderColor: alpha(c.primary, 0.25) }]}>
           <Text style={[typography.bodyStrong, { color: c.text }]}>Connect an AI provider</Text>
           <Text style={[typography.callout, { color: c.textMuted }]}>
-            Kova uses your own API key (Gemini, OpenAI or Anthropic). It’s stored only in this device’s secure keystore. Until then, anything you type is added as a task with local smart parsing.
+            Kova uses your own API key (Gemini, OpenAI or Anthropic). It’s stored only in this device’s secure keystore. Until then, anything you type is added
+            as a task with local smart parsing.
           </Text>
           <Button label="Add API key" icon="key-outline" onPress={() => router.push('/settings/ai')} />
         </View>
@@ -404,12 +584,26 @@ function Welcome({ ready, offline, needsKey, onPrompt }: { ready: boolean; offli
           <Text style={[typography.callout, { color: c.textMuted }]}>Kova needs a connection to think. Messages you send now are added as tasks locally.</Text>
         </View>
       ) : null}
+
       {ready ? (
         <View style={styles.prompts}>
           {QUICK_PROMPTS.map((p) => (
-            <Pressable key={p.label} onPress={() => onPrompt(p.prompt)} style={({ pressed }) => [styles.prompt, { backgroundColor: pressed ? c.fill : c.surface, borderColor: c.border }]} accessibilityRole="button">
-              <Ionicons name={p.icon as 'flash-outline'} size={18} color={c.primary} />
-              <Text style={[typography.callout, { color: c.text, fontWeight: '600' }]}>{p.label}</Text>
+            <Pressable
+              key={p.label}
+              onPress={() => onPrompt(p.prompt)}
+              style={({ pressed }) => [styles.prompt, { backgroundColor: pressed ? c.fill : c.surface, borderColor: c.border }]}
+              accessibilityRole="button"
+              accessibilityHint={p.hint}
+            >
+              <View style={[styles.promptIcon, { backgroundColor: c.primarySoft }]}>
+                <Ionicons name={p.icon as 'flash-outline'} size={17} color={c.primary} />
+              </View>
+              <Text style={[typography.callout, { color: c.text, fontWeight: '700' }]} numberOfLines={1}>
+                {p.label}
+              </Text>
+              <Text style={[typography.caption, { color: c.textMuted }]} numberOfLines={2}>
+                {p.hint}
+              </Text>
             </Pressable>
           ))}
         </View>
@@ -418,7 +612,19 @@ function Welcome({ ready, offline, needsKey, onPrompt }: { ready: boolean; offli
   );
 }
 
-function LocalFallback({ text, offline, needsKey, onDone, onAdd }: { text: string; offline: boolean; needsKey: boolean; onDone: () => void; onAdd: (text: string) => Promise<unknown> }) {
+function LocalFallback({
+  text,
+  offline,
+  needsKey,
+  onDone,
+  onAdd,
+}: {
+  text: string;
+  offline: boolean;
+  needsKey: boolean;
+  onDone: () => void;
+  onAdd: (text: string) => Promise<unknown>;
+}) {
   const theme = useTheme();
   const c = theme.colors;
   const parsed = parseTaskInput(text);
@@ -465,26 +671,51 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   full: { alignSelf: 'stretch' },
   pad: { padding: spacing.xl },
-  toolbar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.xs, borderBottomWidth: StyleSheet.hairlineWidth, gap: spacing.xs },
+  toolbar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.xs,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    gap: spacing.xs,
+  },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.md, minHeight: 34, borderRadius: radius.pill, maxWidth: 230 },
   pillDot: { width: 8, height: 8, borderRadius: 4 },
   pillModel: { flexShrink: 1 },
   toolIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   chat: { padding: spacing.lg, gap: spacing.lg, flexGrow: 1 },
-  userBubble: { alignSelf: 'flex-end', maxWidth: '85%', borderRadius: radius.lg, borderBottomRightRadius: 6, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  userBubble: {
+    alignSelf: 'flex-end',
+    maxWidth: '85%',
+    borderRadius: radius.lg,
+    borderBottomRightRadius: 6,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.md,
+  },
   assistant: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
-  assistantBubble: { borderRadius: radius.lg, borderTopLeftRadius: 6, borderWidth: StyleSheet.hairlineWidth * 2, padding: spacing.md },
+  assistantBubble: { borderRadius: radius.lg, borderTopLeftRadius: 6, padding: spacing.md },
+  followUps: { gap: spacing.xs, paddingTop: spacing.sm },
+  followUp: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 6 },
+  thinkingBubble: { borderRadius: radius.lg, borderTopLeftRadius: 6, paddingHorizontal: spacing.md, paddingVertical: spacing.md },
+  dots: { flexDirection: 'row', gap: 5 },
+  dot: { width: 7, height: 7, borderRadius: 4 },
+  hello: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, alignSelf: 'stretch' },
+  glance: { flexDirection: 'row', alignSelf: 'stretch', borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: radius.lg, paddingVertical: spacing.md },
+  glanceItem: { flex: 1, alignItems: 'center', gap: 2 },
+  promptIcon: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+  sheetIntro: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
+  composerPill: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs, borderWidth: 1, borderRadius: 26, padding: 4 },
   time: { marginTop: 4 },
   thinking: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   notice: { borderRadius: radius.lg, borderWidth: 1, padding: spacing.lg, gap: spacing.sm },
   noticeButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.xs },
-  welcome: { alignItems: 'center', gap: spacing.md, paddingTop: spacing.xl },
-  prompts: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'center', marginTop: spacing.sm },
-  prompt: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: radius.pill, paddingHorizontal: spacing.lg, minHeight: 44 },
-  contextRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.lg, paddingBottom: spacing.xs },
-  ctxChip: { flexDirection: 'row', alignItems: 'center', gap: 3, borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: 4 },
-  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, padding: spacing.md, borderTopWidth: StyleSheet.hairlineWidth },
-  input: { flex: 1, borderRadius: 22, paddingHorizontal: spacing.lg, paddingTop: 11, paddingBottom: 11, minHeight: 44, maxHeight: 140 },
-  send: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  welcome: { alignItems: 'center', gap: spacing.lg, paddingTop: spacing.md },
+  prompts: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignSelf: 'stretch' },
+  prompt: { flexBasis: '47%', flexGrow: 1, gap: 2, borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: radius.lg, padding: spacing.md },
+  contextRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.xs },
+  ctxChip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 5 },
+  composer: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.md },
+  input: { flex: 1, paddingHorizontal: spacing.xs, paddingTop: 10, paddingBottom: 10, minHeight: 44, maxHeight: 140 },
+  send: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', margin: 2 },
   sheetFooter: { padding: spacing.lg, gap: spacing.sm, alignItems: 'center' },
 });
