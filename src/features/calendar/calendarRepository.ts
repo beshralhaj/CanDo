@@ -71,7 +71,7 @@ export async function getSubscriptions(db: SQLiteDatabase): Promise<CalendarSubs
 
 export async function addSubscription(db: SQLiteDatabase, input: { name: string; url: string; color: string }): Promise<string> {
   const url = normaliseFeedUrl(input.url);
-  if (!/^https?:\/\//i.test(url)) throw new Error('Enter an https:// or webcal:// calendar address.');
+  if (!/^https?:\/\//i.test(url) && !url.startsWith('google://')) throw new Error('Enter an https:// or webcal:// calendar address.');
   const exists = await db.getFirstAsync<{ id: string }>('SELECT id FROM calendar_subscriptions WHERE url = ?', url);
   if (exists) throw new Error('You are already subscribed to this calendar.');
   const id = newId();
@@ -96,12 +96,26 @@ export async function deleteSubscription(db: SQLiteDatabase, id: string): Promis
   await db.runAsync('DELETE FROM calendar_subscriptions WHERE id = ?', id);
 }
 
-/** Replaces a subscription's stored events with freshly parsed ones (one transaction). */
-export async function storeFeed(db: SQLiteDatabase, subscriptionId: string, icsText: string, etag: string | null, reference: Date = new Date()): Promise<number> {
-  const from = addDays(startOfDay(reference), -90).getTime();
-  const to = addDays(startOfDay(reference), 400).getTime();
-  const events = parseIcs(icsText, from, to);
-  const advertised = feedName(icsText);
+/** One event ready to store (from an .ics feed or a provider such as Google Calendar). */
+export interface StoredEventInput {
+  uid: string;
+  title: string;
+  description: string | null;
+  location: string | null;
+  startAt: number;
+  endAt: number | null;
+  isAllDay: boolean;
+  rrule: string | null;
+}
+
+/** Replaces a subscription's stored events (one transaction). `advertisedName` renames a still-default "Calendar". */
+export async function storeEvents(
+  db: SQLiteDatabase,
+  subscriptionId: string,
+  events: StoredEventInput[],
+  etag: string | null,
+  advertisedName: string | null,
+): Promise<number> {
   await db.withTransactionAsync(async () => {
     await db.runAsync('DELETE FROM calendar_events WHERE subscription_id = ?', subscriptionId);
     for (const e of events) {
@@ -125,12 +139,40 @@ export async function storeFeed(db: SQLiteDatabase, subscriptionId: string, icsT
          name = CASE WHEN name = 'Calendar' AND ? IS NOT NULL THEN ? ELSE name END WHERE id = ?`,
       etag,
       now(),
-      advertised,
-      advertised,
+      advertisedName,
+      advertisedName,
       subscriptionId,
     );
   });
   return events.length;
+}
+
+/** Replaces a subscription's stored events with freshly parsed ones (one transaction). */
+export async function storeFeed(
+  db: SQLiteDatabase,
+  subscriptionId: string,
+  icsText: string,
+  etag: string | null,
+  reference: Date = new Date(),
+): Promise<number> {
+  const from = addDays(startOfDay(reference), -90).getTime();
+  const to = addDays(startOfDay(reference), 400).getTime();
+  return storeEvents(db, subscriptionId, parseIcs(icsText, from, to), etag, feedName(icsText));
+}
+
+/** The window of events kept for every calendar. */
+export function eventWindow(reference: Date = new Date()): { from: number; to: number } {
+  return { from: addDays(startOfDay(reference), -90).getTime(), to: addDays(startOfDay(reference), 400).getTime() };
+}
+
+/**
+ * Calendars that aren't .ics feeds (e.g. google://calendar/<id>) register a provider for their address prefix.
+ * Kept as a registry so this module stays free of sign-in code (and runs in Node tests).
+ */
+export type FeedProvider = (db: SQLiteDatabase, subscriptionId: string, url: string) => Promise<number>;
+const providers = new Map<string, FeedProvider>();
+export function registerFeedProvider(prefix: string, provider: FeedProvider): void {
+  providers.set(prefix, provider);
 }
 
 const MAX_FEED_BYTES = 8 * 1024 * 1024;
@@ -139,6 +181,16 @@ const MAX_FEED_BYTES = 8 * 1024 * 1024;
 export async function syncSubscription(db: SQLiteDatabase, id: string, force = false): Promise<number> {
   const sub = await db.getFirstAsync<SubscriptionRow>('SELECT *, 0 AS event_count FROM calendar_subscriptions WHERE id = ?', id);
   if (!sub) return 0;
+  const provider = [...providers.entries()].find(([prefix]) => sub.url.startsWith(prefix))?.[1];
+  if (provider) {
+    try {
+      return await provider(db, id, sub.url);
+    } catch (e) {
+      const message = e instanceof Error ? e.message : 'Could not refresh this calendar.';
+      await db.runAsync('UPDATE calendar_subscriptions SET last_error = ? WHERE id = ?', message, id);
+      throw new Error(message);
+    }
+  }
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 30000);
   try {

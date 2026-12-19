@@ -11,7 +11,14 @@ import { TextField } from '@/components/ui/TextField';
 import { ThemedSwitch } from '@/components/ui/ThemedSwitch';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { useMutation } from '@/hooks/useMutation';
-import { addSubscription, deleteSubscription, getSubscriptions, syncSubscription, updateSubscription, type CalendarSubscription } from '@/features/calendar/calendarRepository';
+import {
+  addSubscription,
+  deleteSubscription,
+  getSubscriptions,
+  syncSubscription,
+  updateSubscription,
+  type CalendarSubscription,
+} from '@/features/calendar/calendarRepository';
 import { invalidateData } from '@/stores/dataStore';
 import { radius, spacing, SWATCHES, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -65,20 +72,43 @@ export default function CalendarsScreen() {
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Card padded>
         <Text style={[typography.bodyStrong, { color: c.text }]}>Add a calendar feed</Text>
-        <Text style={[typography.caption, styles.mb, { color: c.textMuted }]}>Paste a public or secret iCal link (https:// or webcal://) from Google Calendar, Outlook, school or sports schedules. Events are read-only and refresh automatically.</Text>
+        <Text style={[typography.caption, styles.mb, { color: c.textMuted }]}>
+          Paste a public or secret iCal link (https:// or webcal://) from Google Calendar, Outlook, school or sports schedules. Events are read-only and refresh
+          automatically.
+        </Text>
         <View style={styles.form}>
-          <TextField value={url} onChangeText={setUrl} placeholder="https://…/basic.ics" autoCapitalize="none" autoCorrect={false} keyboardType="url" accessibilityLabel="Calendar URL" />
+          <TextField
+            value={url}
+            onChangeText={setUrl}
+            placeholder="https://…/basic.ics"
+            autoCapitalize="none"
+            autoCorrect={false}
+            keyboardType="url"
+            accessibilityLabel="Calendar URL"
+          />
           <TextField value={name} onChangeText={setName} placeholder="Name (optional — read from the feed)" maxLength={40} accessibilityLabel="Calendar name" />
           <View style={styles.swatches}>
             {SWATCHES.map((s) => (
-              <Pressable key={s} onPress={() => setColor(s)} style={[styles.swatch, { backgroundColor: s, borderColor: color === s ? c.text : 'transparent' }]} accessibilityLabel={`Colour ${s}`} accessibilityState={{ selected: color === s }} />
+              <Pressable
+                key={s}
+                onPress={() => setColor(s)}
+                style={[styles.swatch, { backgroundColor: s, borderColor: color === s ? c.text : 'transparent' }]}
+                accessibilityLabel={`Colour ${s}`}
+                accessibilityState={{ selected: color === s }}
+              />
             ))}
           </View>
           <Button label="Subscribe" icon="add" loading={adding} disabled={!url.trim()} onPress={() => void add()} />
         </View>
       </Card>
 
-      {data && data.length === 0 ? <EmptyState icon="calendar-outline" title="No subscriptions yet" message="Subscribed events appear in the Calendar tab next to your tasks, and Kova schedules around them." /> : null}
+      {data && data.length === 0 ? (
+        <EmptyState
+          icon="calendar-outline"
+          title="No subscriptions yet"
+          message="Subscribed events appear in the Calendar tab next to your tasks, and Kova schedules around them."
+        />
+      ) : null}
 
       {(data ?? []).map((sub) => (
         <Card key={sub.id} padded>
@@ -87,13 +117,21 @@ export default function CalendarsScreen() {
             <Text style={[typography.bodyStrong, styles.flex, { color: c.text }]} numberOfLines={1}>
               {sub.name}
             </Text>
-            <ThemedSwitch value={sub.enabled} onValueChange={(v) => void mutate((d) => updateSubscription(d, sub.id, { enabled: v }))} accessibilityLabel={`Show ${sub.name}`} />
+            <ThemedSwitch
+              value={sub.enabled}
+              onValueChange={(v) => void mutate((d) => updateSubscription(d, sub.id, { enabled: v }))}
+              accessibilityLabel={`Show ${sub.name}`}
+            />
           </View>
           <Text style={[typography.caption, { color: c.textFaint }]} numberOfLines={1}>
-            {sub.url.replace(/^https?:\/\//, '').slice(0, 60)}
+            {sub.url.startsWith('google://') ? 'Google Calendar' : sub.url.replace(/^https?:\/\//, '').slice(0, 60)}
           </Text>
           <Text style={[typography.caption, { color: sub.lastError ? c.danger : c.textMuted }]}>
-            {sub.lastError ? `⚠ ${sub.lastError}` : sub.lastSyncedAt ? `${sub.eventCount} events · synced ${formatDistanceToNow(sub.lastSyncedAt, { addSuffix: true })}` : 'Not synced yet'}
+            {sub.lastError
+              ? `⚠ ${sub.lastError}`
+              : sub.lastSyncedAt
+                ? `${sub.eventCount} events · synced ${formatDistanceToNow(sub.lastSyncedAt, { addSuffix: true })}`
+                : 'Not synced yet'}
           </Text>
           <View style={styles.actions}>
             <Button label="Sync now" icon="refresh" small variant="soft" loading={syncing === sub.id} onPress={() => void sync(sub)} />

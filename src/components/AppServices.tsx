@@ -22,6 +22,8 @@ import { useLockStore } from '@/features/security/appLock';
 import { evaluateAchievements } from '@/features/stats/xp';
 import { invalidateData, useDataStore } from '@/stores/dataStore';
 import { TABLET_MIN_SIDE } from '@/hooks/useLayout';
+import { autoSync } from '@/features/sync/autoSync';
+import '@/features/google/googleCalendar'; // registers the google:// calendar provider
 import { refreshWidgets } from '@/widget';
 
 /**
@@ -51,14 +53,20 @@ export function AppServices() {
     void sweepOrphanAudio(db);
     setTimeout(() => void optimizeDb(db), 5000);
     void syncStaleSubscriptions(db).then(invalidateData);
+    void autoSync(db, true);
     void getBestStreakOverall(db)
       .then((best) => evaluateAchievements(db, best))
       .catch(() => undefined);
   }, [db]);
 
-  // Keep scheduled notifications in step with the data (debounced).
+  // Keep scheduled notifications in step with the data (debounced); local edits sync ~30 s later.
   useEffect(() => {
     let timer: ReturnType<typeof setTimeout> | null = null;
+    let syncTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleSync = () => {
+      if (syncTimer) clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => void autoSync(db, false), 30_000);
+    };
     const unsubscribe = useDataStore.subscribe((state, prev) => {
       if (state.version === prev.version) return;
       if (timer) clearTimeout(timer);
@@ -66,10 +74,12 @@ export function AppServices() {
         void rescheduleNotifications(db);
         void refreshWidgets(db);
       }, 1500);
+      scheduleSync();
     });
     return () => {
       unsubscribe();
       if (timer) clearTimeout(timer);
+      if (syncTimer) clearTimeout(syncTimer);
     };
   }, [db]);
 
@@ -123,6 +133,7 @@ export function AppServices() {
         invalidateData();
         void syncStaleSubscriptions(db).then(invalidateData);
         void checkPlacesNow(db);
+        void autoSync(db, true);
       }
     });
     return () => sub.remove();

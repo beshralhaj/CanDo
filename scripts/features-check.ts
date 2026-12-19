@@ -24,22 +24,49 @@ import { getMatrix } from '../src/features/matrix/matrixRepository';
 import { buildWebhookPayload, deliverDueWebhooks } from '../src/features/reminders/delivery';
 import { distanceM } from '../src/features/reminders/geo';
 import {
-  acknowledgeReminder, addLocationReminder, addTaskReminder, describeReminder, getActivePlaceReminders, getPendingNotifications, getTaskReminders,
-  isValidWebhookUrl, PERSISTENT_REPEATS, setReminderOptions,
+  acknowledgeReminder,
+  addLocationReminder,
+  addTaskReminder,
+  describeReminder,
+  getActivePlaceReminders,
+  getPendingNotifications,
+  getTaskReminders,
+  isValidWebhookUrl,
+  PERSISTENT_REPEATS,
+  setReminderOptions,
 } from '../src/features/reminders/reminderRepository';
 import { markSynced, pendingChangeCount, readOutboxBatch } from '../src/features/sync/outbox';
 import { getListTaskOrder, reorderTask, setListTaskOrder } from '../src/features/tasks/ordering';
 import { buildRRule, describeRRule, parseRRule, rruleForNextInstance } from '../src/features/tasks/recurrence';
-import { deleteCustomSmartList, getCustomSmartList, getCustomSmartListTasks, parseRules, saveCustomSmartList } from '../src/features/smartlists/customSmartLists';
+import {
+  deleteCustomSmartList,
+  getCustomSmartList,
+  getCustomSmartListTasks,
+  parseRules,
+  saveCustomSmartList,
+} from '../src/features/smartlists/customSmartLists';
 import { search, toFtsQuery } from '../src/features/search/searchRepository';
 import { getWeeklyStats, weekRange } from '../src/features/stats/statsRepository';
 import { getTotalXp, levelFor } from '../src/features/stats/xp';
 import { addComment, addTagToTask, deleteTag, getTagDetail, getTagDetails, saveTag } from '../src/features/tasks/taskDetailsRepository';
-import { completeTask, createTaskFromText, getSubtasks, getTask, getTasksForList, queryTaskItems, uncompleteTask, updateTask } from '../src/features/tasks/taskRepository';
+import {
+  completeTask,
+  createTaskFromText,
+  getSubtasks,
+  getTask,
+  getTasksForList,
+  purgeTask,
+  queryTaskItems,
+  trashTask,
+  uncompleteTask,
+  updateTask,
+} from '../src/features/tasks/taskRepository';
 
 import { loadFocusData, loadHabitsData, loadProgressData, loadWidgetTasks } from '../src/widget/widgetData';
 import { applyImport } from '../src/features/import/applyImport';
 import { draftFromShared } from '../src/features/share/sharedText';
+import { buildSnapshot, mergeSnapshots, parseSnapshot } from '../src/features/sync/snapshot';
+import { parseGoogleEvents } from '../src/features/google/googleCalendarParse';
 import { countImported, parseExportFile, readExport } from '../src/features/import/importers';
 import { NodeDb } from './node-db';
 
@@ -107,7 +134,11 @@ async function main() {
   assert.equal(ny?.title, 'NY meeting', 'folded lines are unfolded');
   assert.equal(new Date(ny?.startAt ?? 0).toISOString(), '2027-01-10T14:00:00.000Z', 'TZID America/New_York (EST)');
   const board = events.filter((e) => e.uid === 'board').map((e) => e.startAt);
-  assert.deepEqual(board, [new Date(2027, 1, 1).getTime(), new Date(2027, 2, 1).getTime(), new Date(2027, 3, 5).getTime()], 'first Monday monthly, all-day local');
+  assert.deepEqual(
+    board,
+    [new Date(2027, 1, 1).getTime(), new Date(2027, 2, 1).getTime(), new Date(2027, 3, 5).getTime()],
+    'first Monday monthly, all-day local',
+  );
   assert.ok(!events.some((e) => e.uid === 'gone'), 'cancelled events dropped');
   assert.equal(wallTimeToEpoch({ year: 2027, month: 7, day: 1, hour: 9, minute: 0, second: 0 }, 'Europe/Berlin'), Date.UTC(2027, 6, 1, 7, 0, 0), 'CEST offset');
   const subId = await addSubscription(db, { name: 'Calendar', url: 'webcal://example.com/team.ics', color: '#2F6FEB' });
@@ -152,7 +183,10 @@ async function main() {
   const card = await createTaskFromText(db, 'Write announcement ~launch');
   assert.ok(card);
   let cols = await getBoard(db, proj, 'section');
-  assert.deepEqual(cols.map((c) => c.title), ['No section', 'Doing']);
+  assert.deepEqual(
+    cols.map((c) => c.title),
+    ['No section', 'Doing'],
+  );
   await moveTaskToColumn(db, cols[0].tasks[0], 'section', doing);
   cols = await getBoard(db, proj, 'section');
   assert.equal(cols[1].tasks[0]?.id, card);
@@ -193,8 +227,28 @@ async function main() {
   const focusTask = await createTaskFromText(db, 'Deep work block');
   assert.ok(focusTask);
   const start = Date.now() - 25 * 60000;
-  await recordFocusSession(db, { taskId: focusTask, mode: 'pomodoro', phase: 'work', startedAt: start, endedAt: Date.now(), durationSec: 1500, completed: true });
-  assert.equal(await recordFocusSession(db, { taskId: null, mode: 'stopwatch', phase: 'work', startedAt: Date.now() - 10000, endedAt: Date.now(), durationSec: 10, completed: true }), null, 'sessions under 30 s ignored');
+  await recordFocusSession(db, {
+    taskId: focusTask,
+    mode: 'pomodoro',
+    phase: 'work',
+    startedAt: start,
+    endedAt: Date.now(),
+    durationSec: 1500,
+    completed: true,
+  });
+  assert.equal(
+    await recordFocusSession(db, {
+      taskId: null,
+      mode: 'stopwatch',
+      phase: 'work',
+      startedAt: Date.now() - 10000,
+      endedAt: Date.now(),
+      durationSec: 10,
+      completed: true,
+    }),
+    null,
+    'sessions under 30 s ignored',
+  );
   const ft = await getTask(db, focusTask);
   assert.equal(ft?.actualPomodoros, 1);
   assert.equal(ft?.actualFocusSec, 1500);
@@ -213,7 +267,10 @@ async function main() {
   await updateTask(db, later, { notes: 'Tomatoes along the south fence' });
   await addComment(db, later, 'Ask neighbour about compost');
   const r1 = await search(db, 'tomato');
-  assert.deepEqual(r1.tasks.map((t) => t.id), [later]);
+  assert.deepEqual(
+    r1.tasks.map((t) => t.id),
+    [later],
+  );
   assert.ok(r1.snippets[later]?.includes('[Tomato'));
   const r2 = await search(db, 'compost');
   assert.equal(r2.comments[0]?.taskId, later);
@@ -227,7 +284,10 @@ async function main() {
   await addTaskReminder(db, remTask, { kind: 'relative', offsetMin: -60 });
   const pending = await getPendingNotifications(db, { from: Date.now(), defaultReminderMin: 10, limit: 40 });
   const dueAt = (await getTask(db, remTask))?.dueAt ?? 0;
-  assert.ok(pending.some((p) => p.taskId === remTask && p.fireAt === dueAt - 3600000), 'explicit reminder 1 h before');
+  assert.ok(
+    pending.some((p) => p.taskId === remTask && p.fireAt === dueAt - 3600000),
+    'explicit reminder 1 h before',
+  );
   assert.ok(!pending.some((p) => p.taskId === remTask && p.fireAt === dueAt - 600000), 'default reminder skipped when task has its own');
   console.log('✓ reminders: relative offsets, default reminder rules');
 
@@ -237,7 +297,19 @@ async function main() {
     '```cando-actions',
     JSON.stringify({
       actions: [
-        { type: 'add_task', title: 'Launch website', due: '2027-04-01', priority: 2, list: 'launch', tags: ['#web'], checklist: ['Domain'], subtasks: [{ title: 'Design', checklist: ['Wireframes', 'Palette'], subtasks: [{ title: 'Logo' }] }, { title: 'Build', due: '2027-03-20T10:00' }] },
+        {
+          type: 'add_task',
+          title: 'Launch website',
+          due: '2027-04-01',
+          priority: 2,
+          list: 'launch',
+          tags: ['#web'],
+          checklist: ['Domain'],
+          subtasks: [
+            { title: 'Design', checklist: ['Wireframes', 'Palette'], subtasks: [{ title: 'Logo' }] },
+            { title: 'Build', due: '2027-03-20T10:00' },
+          ],
+        },
         { type: 'reschedule', ref: `[${taskRef(focusTask)}]`, due: '2030-01-02T09:30', durationMin: 90, reason: 'Morning focus' },
         { type: 'nonsense' },
       ],
@@ -300,9 +372,17 @@ async function main() {
   });
   const sl = await getCustomSmartList(db, slId);
   assert.ok(sl);
-  assert.deepEqual((await getCustomSmartListTasks(db, sl.rules)).map((t) => t.id), [w1], 'priority + due + tag (case-insensitive) + list all apply');
+  assert.deepEqual(
+    (await getCustomSmartListTasks(db, sl.rules)).map((t) => t.id),
+    [w1],
+    'priority + due + tag (case-insensitive) + list all apply',
+  );
   const broad = { ...sl.rules, priorities: [], due: { kind: 'any' as const }, listIds: [], sort: 'title' as const };
-  assert.deepEqual((await getCustomSmartListTasks(db, broad)).map((t) => t.title), ['Email Sam', 'Personal errand', 'Ship report'], 'tag-only rule, A–Z sort');
+  assert.deepEqual(
+    (await getCustomSmartListTasks(db, broad)).map((t) => t.title),
+    ['Email Sam', 'Personal errand', 'Ship report'],
+    'tag-only rule, A–Z sort',
+  );
   await completeTask(db, w2);
   assert.equal((await getCustomSmartListTasks(db, { ...broad, status: 'done' })).length, 1, 'status = done');
   assert.equal((await getCustomSmartListTasks(db, { ...broad, status: 'all' })).length, 3, 'status = all');
@@ -373,7 +453,10 @@ async function main() {
   const hookTask = await createTaskFromText(db, 'Water the plants');
   const hookId = await addTaskReminder(db, hookTask, { kind: 'absolute', fireAt: Date.now() - 60000 });
   await setReminderOptions(db, hookId, { repeatEverySec: null, channel: 'webhook', target: 'https://hooks.example/abc' });
-  assert.ok(!(await getPendingNotifications(db, { from: 0, defaultReminderMin: null, limit: 500 })).some((n) => n.reminderId === hookId), 'webhooks are not notifications');
+  assert.ok(
+    !(await getPendingNotifications(db, { from: 0, defaultReminderMin: null, limit: 500 })).some((n) => n.reminderId === hookId),
+    'webhooks are not notifications',
+  );
   const posts: { url: string; body: Record<string, unknown> }[] = [];
   const okFetch = (async (url: string, init: { body: string }) => {
     posts.push({ url, body: JSON.parse(init.body) as Record<string, unknown> });
@@ -403,9 +486,15 @@ async function main() {
   assert.equal(entries.length, 1, 'one pending entry per record (coalesced)');
   assert.equal(entries[0].op, 'upsert');
   assert.equal((entries[0].row as { priority: number }).priority, 3, 'snapshot is the current row');
-  assert.ok(batch.some((b) => b.table === 'task_tags' && b.entityId.startsWith(`${syncTask}:`)), 'composite keys tracked');
+  assert.ok(
+    batch.some((b) => b.table === 'task_tags' && b.entityId.startsWith(`${syncTask}:`)),
+    'composite keys tracked',
+  );
   assert.ok((await pendingChangeCount(db)) > before0);
-  await markSynced(db, batch.map((b) => b.seq));
+  await markSynced(
+    db,
+    batch.map((b) => b.seq),
+  );
   assert.equal(await pendingChangeCount(db), 0);
   raw.prepare('DELETE FROM tasks WHERE id = ?').run(syncTask);
   const del = (await readOutboxBatch(db)).find((b) => b.entityId === syncTask && b.table === 'tasks');
@@ -461,7 +550,10 @@ async function main() {
   assert.ok((await getTagDetails(db)).some((t) => t.name === 'clubs' && t.openCount === 1));
   await applyAction(db, kParsed.actions[1]);
   assert.equal((await getTask(db, kTask))?.status, 1, 'complete action marks done');
-  await assert.rejects(applyAction(db, { type: 'update', ref: 'ffffffff', title: 'x', priority: null, list: null, tags: [], notes: null, reason: null }), /no longer exists/);
+  await assert.rejects(
+    applyAction(db, { type: 'update', ref: 'ffffffff', title: 'x', priority: null, list: null, tags: [], notes: null, reason: null }),
+    /no longer exists/,
+  );
   console.log('✓ Kova complete / update actions');
 
   console.log('✓ tags with notes: create, count, clash check, rename, delete keeps tasks');
@@ -576,6 +668,60 @@ async function main() {
   const long = draftFromShared(['x'.repeat(300)]);
   assert.ok(long.title.length <= 120);
   console.log('✓ share to CanDo: email subject, links, plain text, long text');
+
+  // Google Calendar events → stored events.
+  const gEvents = parseGoogleEvents([
+    { id: 'a', summary: 'Exam', start: { dateTime: '2026-12-21T09:00:00Z' }, end: { dateTime: '2026-12-21T11:00:00Z' } },
+    { id: 'b', summary: 'Trip', start: { date: '2026-12-24' }, end: { date: '2026-12-27' } },
+    { id: 'c', start: { date: '2026-12-30' }, end: { date: '2026-12-31' } },
+    { id: 'd', status: 'cancelled', start: { date: '2026-12-30' } },
+  ]);
+  assert.equal(gEvents.length, 3, 'cancelled skipped');
+  assert.equal(gEvents[0].startAt, Date.parse('2026-12-21T09:00:00Z'));
+  assert.equal(gEvents[1].isAllDay, true);
+  assert.equal(gEvents[1].endAt, new Date(2026, 11, 26).getTime(), 'exclusive end date → last day');
+  assert.equal(gEvents[2].endAt, null, 'one-day event has no end');
+  assert.equal(gEvents[2].title, '(No title)');
+  console.log('✓ Google Calendar events: timed, multi-day all-day, untitled, cancelled');
+
+  // Sync: two devices converge through snapshots.
+  const rawB = new DatabaseSync(':memory:');
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const dbB = new NodeDb(rawB) as any;
+  await migrateDbIfNeeded(dbB);
+  const syncList = await createList(db, { name: 'Synced list', color: '#123456', folderId: null });
+  const parentTask = await createTaskFromText(db, 'Sync parent #synced', { listId: syncList });
+  const childTask = await createTaskFromText(db, 'Sync child', { listId: syncList, parentId: parentTask ?? undefined });
+  assert.ok(parentTask && childTask);
+  // Put the child before its parent in the file to prove foreign keys are checked at commit.
+  const snapA = await buildSnapshot(db, 'device-a');
+  snapA.tables.tasks = [...(snapA.tables.tasks ?? [])].sort((x, y) => (x.id === childTask ? -1 : y.id === childTask ? 1 : 0));
+  const first = await mergeSnapshots(dbB, [parseSnapshot(JSON.stringify(snapA))]);
+  assert.ok(first.added > 10, 'B receives everything');
+  assert.equal((await getTask(dbB, childTask))?.parentId, parentTask);
+  const bTags = await dbB.getFirstAsync("SELECT COUNT(*) AS n FROM task_tags tt JOIN tags t ON t.id = tt.tag_id WHERE t.name = 'synced'");
+  assert.equal(bTags.n, 1, 'task tags come across');
+  assert.equal((await dbB.getFirstAsync('SELECT COUNT(*) AS n FROM sync_outbox WHERE synced_at IS NULL')).n, 0, 'merge does not echo back');
+  // Merging again changes nothing.
+  const again = await mergeSnapshots(dbB, [snapA]);
+  assert.deepEqual(again, { added: 0, updated: 0, deleted: 0 });
+
+  // B edits the title later; A deletes the child. Both directions converge.
+  await new Promise((r) => setTimeout(r, 5));
+  await updateTask(dbB, parentTask, { title: 'Sync parent (edited on B)' });
+  await trashTask(db, childTask);
+  await purgeTask(db, childTask);
+  const snapB = await buildSnapshot(dbB, 'device-b');
+  const snapA2 = await buildSnapshot(db, 'device-a');
+  const toA = await mergeSnapshots(db, [snapB]);
+  const toB = await mergeSnapshots(dbB, [snapA2]);
+  assert.equal((await getTask(db, parentTask))?.title, 'Sync parent (edited on B)', 'newer edit wins on A');
+  assert.equal((await getTask(dbB, parentTask))?.title, 'Sync parent (edited on B)', 'older copy does not overwrite B');
+  assert.equal(await getTask(dbB, childTask), null, 'deletion reaches B');
+  assert.equal(await getTask(db, childTask), null, 'B does not resurrect the deleted child on A');
+  assert.ok(toA.updated >= 1 && toB.deleted >= 1);
+  rawB.exec('PRAGMA foreign_key_check');
+  console.log('✓ sync snapshots: full copy, out-of-order parents, newer edit wins, deletions, no echo');
 
   console.log('\nAll feature checks passed.');
 }

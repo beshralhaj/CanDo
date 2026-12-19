@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Logo } from '@/components/Logo';
 import { Card } from '@/components/ui/Card';
 import { ListItem } from '@/components/ui/ListItem';
+import { googleAccount } from '@/features/google/googleAuth';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { getPreference } from '@/db/preferences';
 import { useAiPrefsStore } from '@/features/ai/aiPrefsStore';
@@ -29,21 +30,81 @@ export default function SettingsScreen() {
   return (
     <ScrollView contentContainerStyle={styles.content}>
       <Card>
-        <ListItem title="Appearance" subtitle={`${findPreset(presetId).name} · ${MODE_LABEL[colorMode]}`} icon="color-palette-outline" tint={c.primary} chevron onPress={() => router.push('/settings/appearance')} />
-        <ListItem title="Kova AI" subtitle={hasKey ? `${PROVIDERS[provider].name} connected` : 'Add your API key'} icon="sparkles-outline" tint={c.accent} chevron last onPress={() => router.push('/settings/ai')} />
+        <ListItem
+          title="Appearance"
+          subtitle={`${findPreset(presetId).name} · ${MODE_LABEL[colorMode]}`}
+          icon="color-palette-outline"
+          tint={c.primary}
+          chevron
+          onPress={() => router.push('/settings/appearance')}
+        />
+        <ListItem
+          title="Kova AI"
+          subtitle={hasKey ? `${PROVIDERS[provider].name} connected` : 'Add your API key'}
+          icon="sparkles-outline"
+          tint={c.accent}
+          chevron
+          last
+          onPress={() => router.push('/settings/ai')}
+        />
       </Card>
 
       <SectionHeader title="Planning" />
       <Card>
-        <ListItem title="Preferences" subtitle="Default list, week start, focus lengths, reminders" icon="options-outline" tint={c.info} chevron onPress={() => router.push('/settings/general')} />
-        <ListItem title="Calendar subscriptions" subtitle="Show .ics / webcal feeds" icon="calendar-outline" tint={c.success} chevron last onPress={() => router.push('/settings/calendars')} />
+        <ListItem
+          title="Preferences"
+          subtitle="Default list, week start, focus lengths, reminders"
+          icon="options-outline"
+          tint={c.info}
+          chevron
+          onPress={() => router.push('/settings/general')}
+        />
+        <ListItem
+          title="Calendar subscriptions"
+          subtitle="Show .ics / webcal feeds"
+          icon="calendar-outline"
+          tint={c.success}
+          chevron
+          onPress={() => router.push('/settings/calendars')}
+        />
+        <ListItem
+          title="Google"
+          subtitle={googleAccount() ?? 'Google Calendar and sync across devices'}
+          icon="logo-google"
+          tint={c.primary}
+          chevron
+          last
+          onPress={() => router.push('/settings/google')}
+        />
       </Card>
 
       <SectionHeader title="Privacy & data" />
       <Card>
-        <ListItem title="App lock" subtitle={lock.enabled ? 'On' : 'Off'} icon="lock-closed-outline" tint={c.warning} chevron onPress={() => router.push('/settings/security')} />
-        <ListItem title="Backup & restore" subtitle="Export or import a JSON backup" icon="cloud-download-outline" tint={c.danger} chevron onPress={() => router.push('/settings/backup')} />
-        <ListItem title="Import from other apps" subtitle="Todoist, TickTick, Notion, Markdown" icon="swap-horizontal-outline" tint={c.info} chevron last onPress={() => router.push('/settings/import')} />
+        <ListItem
+          title="App lock"
+          subtitle={lock.enabled ? 'On' : 'Off'}
+          icon="lock-closed-outline"
+          tint={c.warning}
+          chevron
+          onPress={() => router.push('/settings/security')}
+        />
+        <ListItem
+          title="Backup & restore"
+          subtitle="Export or import a JSON backup"
+          icon="cloud-download-outline"
+          tint={c.danger}
+          chevron
+          onPress={() => router.push('/settings/backup')}
+        />
+        <ListItem
+          title="Import from other apps"
+          subtitle="Todoist, TickTick, Notion, Markdown"
+          icon="swap-horizontal-outline"
+          tint={c.info}
+          chevron
+          last
+          onPress={() => router.push('/settings/import')}
+        />
       </Card>
 
       <SectionHeader title="More" />
@@ -57,7 +118,9 @@ export default function SettingsScreen() {
       <View style={styles.about}>
         <Logo size={44} tile />
         <Text style={[typography.bodyStrong, { color: c.text }]}>CanDo {Constants.expoConfig?.version ?? ''}</Text>
-        <Text style={[typography.caption, styles.center, { color: c.textMuted }]}>Offline-first and open source. Your data stays on this device unless you export it or ask Kova.</Text>
+        <Text style={[typography.caption, styles.center, { color: c.textMuted }]}>
+          Offline-first and open source. Your data stays on this device unless you export it or ask Kova.
+        </Text>
       </View>
     </ScrollView>
   );
