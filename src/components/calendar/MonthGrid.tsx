@@ -2,6 +2,7 @@ import { addDays, format, isSameDay, isSameMonth, startOfMonth, startOfWeek } fr
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { CalendarEntry } from '@/features/calendar/entries';
+import { alpha } from '@/theme/color';
 import { entriesForDay } from '@/features/calendar/entries';
 import { radius, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -17,6 +18,9 @@ interface MonthGridProps {
   /** Multi-week mode: show `weeks` rows starting at `from` (no out-of-month dimming). */
   span?: { from: Date; weeks: number };
 }
+
+/** Task titles shown per day cell before "+N more". */
+const MAX_TITLES = 3;
 
 export function monthGridRange(month: Date, weekStartsOn: 0 | 1): { from: Date; to: Date } {
   const from = startOfWeek(startOfMonth(month), { weekStartsOn });
@@ -74,26 +78,26 @@ export function MonthGrid({ month, selected, entries, completedByDay, weekStarts
                     </View>
                   ) : null
                 ) : (
-                  <View style={styles.dots}>
-                    {dayEntries.slice(0, 3).map((e) => (
-                      <View
-                        key={e.id}
-                        style={[
-                          styles.dot,
-                          {
-                            backgroundColor:
-                              e.kind === 'event'
-                                ? (e.color ?? c.accent)
-                                : e.task.status === 1
-                                  ? c.textFaint
-                                  : theme.priority[e.task.priority] === theme.priority[0]
-                                    ? c.primary
-                                    : theme.priority[e.task.priority],
-                          },
-                        ]}
-                      />
-                    ))}
-                    {dayEntries.length > 3 ? <Text style={[styles.more, { color: c.textFaint }]}>+</Text> : null}
+                  <View style={styles.items}>
+                    {dayEntries.slice(0, MAX_TITLES).map((e) => {
+                      const tint =
+                        e.kind === 'event'
+                          ? (e.color ?? c.accent)
+                          : e.task.status === 1
+                            ? c.textFaint
+                            : theme.priority[e.task.priority] === theme.priority[0]
+                              ? c.primary
+                              : theme.priority[e.task.priority];
+                      const done = e.kind === 'task' && e.task.status === 1;
+                      return (
+                        <View key={e.id} style={[styles.item, { backgroundColor: alpha(tint, theme.dark ? 0.3 : 0.16), borderLeftColor: tint }]}>
+                          <Text style={[styles.itemText, { color: done ? c.textFaint : c.text }, done && styles.strike]} numberOfLines={1} ellipsizeMode="clip">
+                            {e.title}
+                          </Text>
+                        </View>
+                      );
+                    })}
+                    {dayEntries.length > MAX_TITLES ? <Text style={[styles.more, { color: c.textMuted }]}>+{dayEntries.length - MAX_TITLES} more</Text> : null}
                   </View>
                 )}
               </Pressable>
@@ -108,12 +112,14 @@ export function MonthGrid({ month, selected, entries, completedByDay, weekStarts
 const styles = StyleSheet.create({
   week: { flexDirection: 'row' },
   weekday: { flex: 1, textAlign: 'center', fontSize: 11, fontWeight: '700', paddingVertical: spacing.xs },
-  cell: { flex: 1, height: 52, alignItems: 'center', paddingTop: 4, borderRadius: radius.md, gap: 3 },
-  num: { minWidth: 28, paddingHorizontal: 2, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  cell: { flex: 1, minHeight: 92, alignItems: 'stretch', paddingTop: 4, paddingHorizontal: 1, borderRadius: radius.md, gap: 3 },
+  num: { alignSelf: 'center', minWidth: 28, paddingHorizontal: 2, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   numText: { fontSize: 14, fontWeight: '600' },
-  dots: { flexDirection: 'row', gap: 3, alignItems: 'center', height: 8 },
-  dot: { width: 5, height: 5, borderRadius: 3 },
-  more: { fontSize: 9, fontWeight: '800', lineHeight: 9 },
-  heat: { minWidth: 20, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
+  items: { gap: 2 },
+  item: { borderRadius: 3, borderLeftWidth: 2, paddingHorizontal: 2, paddingVertical: 1 },
+  itemText: { fontSize: 9, fontWeight: '600', lineHeight: 11 },
+  strike: { textDecorationLine: 'line-through' },
+  more: { fontSize: 9, fontWeight: '700', textAlign: 'center' },
+  heat: { alignSelf: 'center', minWidth: 20, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
   heatText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
 });

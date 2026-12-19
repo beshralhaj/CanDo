@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
+import { useRef, useState } from 'react';
+import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { GestureDetector, useExclusiveGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
 
 import { useTheme } from '@/theme/useTheme';
 
@@ -12,58 +13,86 @@ interface SliderProps {
   disabled?: boolean;
 }
 
-const THUMB = 22;
-const STEP = 0.1;
+const THUMB = 26;
+/** Values snap to 5 % steps so small finger jitter doesn't change anything. */
+const SNAP = 0.05;
+const A11Y_STEP = 0.1;
 
-/** Dependency-free horizontal slider (Expo Go safe) using the plain responder system. Supports drag, tap and screen-reader increments. */
+const snap = (v: number) => Math.max(0, Math.min(1, Math.round(v / SNAP) * SNAP));
+
+/**
+ * Dependency-free horizontal slider (Expo Go safe).
+ * It only takes the touch once the finger moves sideways, so scrolling the screen past it never changes the value;
+ * dragging moves the thumb relative to where it was (no jump to the touch point), and a tap nudges it one step.
+ */
 export function Slider({ value, onChange, accessibilityLabel, color, disabled = false }: SliderProps) {
   const theme = useTheme();
   const tint = color ?? theme.colors.primary;
   const [width, setWidth] = useState(0);
+  const clamped = Math.max(0, Math.min(1, value));
+  const track = Math.max(1, width - THUMB);
+  // Value when the drag began; only touched in gesture callbacks.
+  const start = useRef(0);
 
-  const update = (e: GestureResponderEvent) => {
-    if (width <= 0 || disabled) return;
-    const x = e.nativeEvent.locationX;
-    onChange(Math.max(0, Math.min(1, (x - THUMB / 2) / (width - THUMB))));
-  };
+  const pan = usePanGesture({
+    enabled: !disabled,
+    runOnJS: true,
+    // Take over only for a clearly sideways drag; vertical swipes keep scrolling the screen.
+    activeOffsetX: [-8, 8],
+    failOffsetY: [-10, 10],
+    onActivate: () => {
+      start.current = clamped;
+    },
+    onUpdate: (e) => {
+      if (!('translationX' in e)) return;
+      const next = snap(start.current + e.translationX / track);
+      if (next !== snap(clamped)) onChange(next);
+    },
+  });
+  const tap = useTapGesture({
+    enabled: !disabled,
+    runOnJS: true,
+    onActivate: (e) => {
+      if (!('x' in e)) return;
+      // A tap steps toward the tapped side instead of jumping there.
+      const dir = e.x > clamped * track + THUMB / 2 ? 1 : -1;
+      onChange(snap(clamped + dir * A11Y_STEP));
+    },
+  });
+  const gesture = useExclusiveGestures(pan, tap);
 
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
-
-  const clamped = Math.max(0, Math.min(1, value));
   const left = clamped * Math.max(0, width - THUMB);
 
   return (
-    <View
-      style={[styles.hit, disabled && styles.disabled]}
-      onLayout={onLayout}
-      accessible
-      accessibilityRole="adjustable"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}
-      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-      onAccessibilityAction={(e) => {
-        const delta = e.nativeEvent.actionName === 'increment' ? STEP : -STEP;
-        onChange(Math.max(0, Math.min(1, clamped + delta)));
-      }}
-      onStartShouldSetResponder={() => !disabled}
-      onMoveShouldSetResponder={() => !disabled}
-      onResponderTerminationRequest={() => false}
-      onResponderGrant={update}
-      onResponderMove={update}
-    >
-      <View pointerEvents="none" style={[styles.track, { backgroundColor: theme.colors.fill }]}>
-        <View style={[styles.fill, { width: left + THUMB / 2, backgroundColor: tint }]} />
-      </View>
+    <GestureDetector gesture={gesture}>
       <View
-        pointerEvents="none"
-        style={[styles.thumb, { left, backgroundColor: theme.colors.surface, borderColor: tint, shadowColor: theme.colors.shadow }]}
-      />
-    </View>
+        style={[styles.hit, disabled && styles.disabled]}
+        onLayout={onLayout}
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityValue={{ min: 0, max: 100, now: Math.round(clamped * 100) }}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        onAccessibilityAction={(e) => {
+          const delta = e.nativeEvent.actionName === 'increment' ? A11Y_STEP : -A11Y_STEP;
+          onChange(snap(clamped + delta));
+        }}
+      >
+        <View pointerEvents="none" style={[styles.track, { backgroundColor: theme.colors.fill }]}>
+          <View style={[styles.fill, { width: left + THUMB / 2, backgroundColor: tint }]} />
+        </View>
+        <View
+          pointerEvents="none"
+          style={[styles.thumb, { left, backgroundColor: theme.colors.surface, borderColor: tint, shadowColor: theme.colors.shadow }]}
+        />
+      </View>
+    </GestureDetector>
   );
 }
 
 const styles = StyleSheet.create({
-  hit: { height: 36, justifyContent: 'center' },
+  hit: { height: 40, justifyContent: 'center' },
   disabled: { opacity: 0.4 },
   track: { height: 6, borderRadius: 3, overflow: 'hidden' },
   fill: { height: 6 },

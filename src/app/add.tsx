@@ -4,15 +4,25 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Chip } from '@/components/Chip';
-import { QuickAddBar } from '@/components/QuickAddBar';
+import { previewTokens, QuickAddBar, TokenChips } from '@/components/QuickAddBar';
 import { useDateTimePicker } from '@/components/ui/DateTimePicker';
 import { getPreference } from '@/db/preferences';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { useMutation } from '@/hooks/useMutation';
 import { getList } from '@/features/lists/listRepository';
+import { parseTaskInput } from '@/features/tasks/nlp/parseTaskInput';
 import { createTaskFromText } from '@/features/tasks/taskRepository';
 import { radius, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
+
+/** Typing shortcuts, explained in words (the symbols are optional — plain words work too). */
+const SHORTCUTS: [string, string][] = [
+  ['#school', 'adds the tag “school”'],
+  ['~home', 'puts it in your “home” list'],
+  ['!high, !med, !low', 'sets the priority'],
+  ['every monday', 'makes it repeat'],
+  ['for 30 min · 3 pomodoros', 'sets how long it takes'],
+];
 
 const EXAMPLES = [
   'Submit essay tomorrow at 5pm #school !high',
@@ -38,33 +48,43 @@ export default function QuickAddScreen() {
   const { data: list } = useDbQuery((db) => getList(db, listId), [listId]);
 
   const create = async (value: string) => {
-    const id = await mutate((db) =>
-      createTaskFromText(db, value, { listId, defaults: due !== null ? { dueAt: due, isAllDay: allDay } : undefined }),
-    );
+    const id = await mutate((db) => createTaskFromText(db, value, { listId, defaults: due !== null ? { dueAt: due, isAllDay: allDay } : undefined }));
     if (id) {
       if (router.canGoBack()) router.back();
       else router.replace('/');
     }
   };
 
-  const context = [list?.name ? `In ${list.name}` : null, due !== null ? `Due ${format(due, allDay ? 'EEE, MMM d' : 'EEE, MMM d · HH:mm')}` : null].filter(Boolean);
+  const context = [list?.name ? `In ${list.name}` : null, due !== null ? `Due ${format(due, allDay ? 'EEE, MMM d' : 'EEE, MMM d · HH:mm')}` : null].filter(
+    Boolean,
+  );
 
   return (
     <ScrollView style={{ backgroundColor: c.background }} contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
       <QuickAddBar key={params.text ?? ''} autoFocus initialText={params.text} onSubmit={create} placeholder="What do you need to do?" />
       <View style={styles.pickRow}>
         <Chip
-          label="📅 Date"
+          label="Date"
           selected={due !== null && allDay}
           onPress={() =>
-            picker.open({ value: due !== null ? new Date(due) : new Date(), mode: 'date', title: 'Due date', onPick: (d) => router.setParams({ due: String(d.getTime()), allDay: '1' }) })
+            picker.open({
+              value: due !== null ? new Date(due) : new Date(),
+              mode: 'date',
+              title: 'Due date',
+              onPick: (d) => router.setParams({ due: String(d.getTime()), allDay: '1' }),
+            })
           }
         />
         <Chip
-          label="🕐 Date & time"
+          label="Date & time"
           selected={due !== null && !allDay}
           onPress={() =>
-            picker.open({ value: due !== null ? new Date(due) : new Date(), mode: 'datetime', title: 'Due date & time', onPick: (d) => router.setParams({ due: String(d.getTime()), allDay: '0' }) })
+            picker.open({
+              value: due !== null ? new Date(due) : new Date(),
+              mode: 'datetime',
+              title: 'Due date & time',
+              onPick: (d) => router.setParams({ due: String(d.getTime()), allDay: '0' }),
+            })
           }
         />
         {due !== null ? <Chip label="Clear date" onPress={() => router.setParams({ due: '', allDay: '1' })} /> : null}
@@ -85,13 +105,22 @@ export default function QuickAddScreen() {
             accessibilityRole="button"
             accessibilityHint="Fills the input with this example"
           >
-            <Text style={[typography.callout, { color: c.text }]}>{ex}</Text>
+            <Text style={[typography.callout, { color: c.text }]}>{parseTaskInput(ex).title}</Text>
+            <View style={styles.exampleChips}>
+              <TokenChips tokens={previewTokens(parseTaskInput(ex))} />
+            </View>
           </Pressable>
         ))}
       </View>
-      <Text style={[typography.caption, styles.legend, { color: c.textFaint }]}>
-        #tag · ~list · !high / !med / !low · “every …” repeats · “for 30 min” · “3 pomodoros”
-      </Text>
+      <Text style={[typography.overline, { color: c.textMuted }]}>Shortcuts you can type</Text>
+      <View style={[styles.shortcuts, { backgroundColor: c.surface, borderColor: c.border }]}>
+        {SHORTCUTS.map(([code, meaning]) => (
+          <View key={code} style={styles.shortcutRow}>
+            <Text style={[typography.callout, styles.shortcutCode, { color: c.primary }]}>{code}</Text>
+            <Text style={[typography.caption, styles.shortcutMeaning, { color: c.textMuted }]}>{meaning}</Text>
+          </View>
+        ))}
+      </View>
       {picker.element}
     </ScrollView>
   );
@@ -102,6 +131,10 @@ const styles = StyleSheet.create({
   container: { padding: spacing.lg, gap: spacing.lg },
   contextRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   examples: { gap: spacing.sm },
-  example: { borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: radius.md, padding: spacing.md },
-  legend: { lineHeight: 18 },
+  example: { borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
+  exampleChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  shortcuts: { borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
+  shortcutRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.md },
+  shortcutCode: { fontWeight: '700', minWidth: 120 },
+  shortcutMeaning: { flex: 1 },
 });

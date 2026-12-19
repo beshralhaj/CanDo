@@ -34,7 +34,7 @@ import { deleteCustomSmartList, getCustomSmartList, getCustomSmartListTasks, par
 import { search, toFtsQuery } from '../src/features/search/searchRepository';
 import { getWeeklyStats, weekRange } from '../src/features/stats/statsRepository';
 import { getTotalXp, levelFor } from '../src/features/stats/xp';
-import { addComment } from '../src/features/tasks/taskDetailsRepository';
+import { addComment, addTagToTask, deleteTag, getTagDetail, getTagDetails, saveTag } from '../src/features/tasks/taskDetailsRepository';
 import { completeTask, createTaskFromText, getSubtasks, getTask, getTasksForList, queryTaskItems, uncompleteTask, updateTask } from '../src/features/tasks/taskRepository';
 
 import { NodeDb } from './node-db';
@@ -424,6 +424,25 @@ async function main() {
   assert.throws(() => parseBackup('{"format":"other"}'), /CanDo backup/i);
   raw.exec('PRAGMA foreign_key_check');
   console.log('✓ backup export → restore round-trip', { tasks: after.tasks, rows: after.totalRows });
+
+  // Tags with notes: create, describe, count, rename clash, delete keeps tasks.
+  const studyTag = await saveTag(db, null, { name: '#Studying', color: null, description: '  Exams and homework  ' });
+  const studyTask = await createTaskFromText(db, 'Revise chapter 4');
+  assert.ok(studyTask);
+  await addTagToTask(db, studyTask, 'studying');
+  const studyDetail = await getTagDetail(db, studyTag);
+  assert.equal(studyDetail?.name, 'Studying', 'leading # stripped');
+  assert.equal(studyDetail?.description, 'Exams and homework', 'notes trimmed');
+  assert.equal(studyDetail?.openCount, 1, 'case-insensitive reuse of the same tag');
+  assert.ok(studyDetail?.color, 'colour assigned');
+  const clubs = await saveTag(db, null, { name: 'Extracurriculars', color: '#10B981', description: '' });
+  await assert.rejects(saveTag(db, clubs, { name: 'STUDYING', color: null, description: '' }), /already exists/);
+  await saveTag(db, studyTag, { name: 'Study', color: '#6366F1', description: 'Renamed' });
+  assert.ok((await getTagDetails(db)).some((t) => t.name === 'Study' && t.description === 'Renamed'));
+  await deleteTag(db, studyTag);
+  assert.equal(await getTagDetail(db, studyTag), null);
+  assert.ok(await getTask(db, studyTask), 'deleting a tag keeps its tasks');
+  console.log('✓ tags with notes: create, count, clash check, rename, delete keeps tasks');
 
   console.log('\nAll feature checks passed.');
 }

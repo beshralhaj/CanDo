@@ -97,7 +97,7 @@ export default function ListScreen() {
               </View>
             </View>
           }
-          empty={{ icon: 'checkmark-circle-outline', title: 'All clear', message: 'Add a task above. Try “Call Sam tomorrow 3pm #work”.' }}
+          empty={{ icon: 'checkmark-circle-outline', title: 'All clear', message: 'Add a task above. Try “Call Sam tomorrow 3pm”.' }}
         />
       )}
       {mode !== 'kanban' ? <FloatingActions quickAdd={{ listId: id }} /> : null}

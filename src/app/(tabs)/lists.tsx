@@ -23,14 +23,23 @@ import {
 } from '@/features/lists/listRepository';
 import { getCustomSmartListCounts, getCustomSmartLists } from '@/features/smartlists/customSmartLists';
 import { SMART_LISTS, type SmartListKey } from '@/features/tasks/smartLists';
+import { getTagDetails } from '@/features/tasks/taskDetailsRepository';
 import { getSmartListCounts } from '@/features/tasks/taskRepository';
-import { spacing, typography, type ColorTokens } from '@/theme/tokens';
+import { alpha } from '@/theme/color';
+import { radius, spacing, typography, type ColorTokens } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
-const PRIMARY_SMART: readonly SmartListKey[] = ['inbox', 'today', 'tomorrow', 'next7', 'high'];
-const SECONDARY_SMART: readonly SmartListKey[] = ['completed', 'trash'];
+/** Shown as a grid of tiles at the top. */
+const PRIMARY_SMART: readonly SmartListKey[] = ['inbox', 'today', 'tomorrow', 'next7', 'high', 'completed'];
+const SECONDARY_SMART: readonly SmartListKey[] = ['trash'];
 
-const VIEWS: readonly { title: string; subtitle: string; icon: IconName; href: '/matrix' | '/countdowns' | '/stats' | '/templates'; tint: keyof ColorTokens }[] = [
+const VIEWS: readonly {
+  title: string;
+  subtitle: string;
+  icon: IconName;
+  href: '/matrix' | '/countdowns' | '/stats' | '/templates';
+  tint: keyof ColorTokens;
+}[] = [
   { title: 'Eisenhower Matrix', subtitle: 'Urgent × important', icon: 'grid-outline', href: '/matrix', tint: 'danger' },
   { title: 'Countdowns', subtitle: 'Days until what matters', icon: 'hourglass-outline', href: '/countdowns', tint: 'warning' },
   { title: 'Statistics', subtitle: 'Focus, completion & XP', icon: 'stats-chart-outline', href: '/stats', tint: 'success' },
@@ -49,7 +58,11 @@ export default function ListsScreen() {
     async (db) => ({
       folders: await getFolders(db),
       lists: await getLists(db),
-      counts: await getSmartListCounts(db, PRIMARY_SMART),
+      counts: await getSmartListCounts(
+        db,
+        PRIMARY_SMART.filter((k) => k !== 'completed'),
+      ),
+      tags: await getTagDetails(db),
       custom: await getCustomSmartLists(db).then(async (lists) => ({ lists, counts: await getCustomSmartListCounts(db, lists) })),
     }),
     [],
@@ -86,7 +99,15 @@ export default function ListsScreen() {
       last={last}
       onPress={() => router.push({ pathname: '/list/[id]', params: { id: list.id } })}
       onLongPress={() => router.push({ pathname: '/list-form', params: { id: list.id } })}
-      accessibilityHint="Long press to edit"
+      right={
+        <IconButton
+          icon="ellipsis-horizontal"
+          size={18}
+          color={c.textFaint}
+          accessibilityLabel={`Edit ${list.name}`}
+          onPress={() => router.push({ pathname: '/list-form', params: { id: list.id } })}
+        />
+      }
     />
   );
 
@@ -118,22 +139,93 @@ export default function ListsScreen() {
   return (
     <View style={styles.flex}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Card>
-          {PRIMARY_SMART.map((key, i) => {
+        <View style={styles.tiles}>
+          {PRIMARY_SMART.map((key) => {
             const def = SMART_LISTS[key];
+            const tint = c[def.tint as keyof ColorTokens];
             const count = data?.counts[key] ?? 0;
             return (
-              <ListItem
+              <Pressable
                 key={key}
-                title={def.title}
-                icon={def.icon as IconName}
-                tint={c[def.tint as keyof ColorTokens]}
-                value={count > 0 ? String(count) : undefined}
-                last={i === PRIMARY_SMART.length - 1}
                 onPress={() => router.push({ pathname: '/smart/[key]', params: { key } })}
-              />
+                style={({ pressed }) => [styles.tile, { backgroundColor: pressed ? c.fill : c.surface, borderColor: c.border }]}
+                accessibilityRole="button"
+                accessibilityLabel={`${def.title}${count > 0 ? `, ${count}` : ''}`}
+              >
+                <View style={[styles.tileIcon, { backgroundColor: alpha(tint, 0.15) }]}>
+                  <Ionicons name={def.icon as IconName} size={18} color={tint} />
+                </View>
+                <Text style={[typography.title, { color: c.text }]}>{key === 'completed' ? '' : count}</Text>
+                <Text style={[typography.callout, styles.tileTitle, { color: c.textMuted }]} numberOfLines={1}>
+                  {def.title}
+                </Text>
+              </Pressable>
             );
           })}
+        </View>
+
+        <SectionHeader
+          title="My lists"
+          right={
+            <View style={styles.actions}>
+              <IconButton
+                icon="folder-open-outline"
+                size={20}
+                color={c.primary}
+                accessibilityLabel="New folder"
+                onPress={() => setPrompt({ kind: 'newFolder' })}
+              />
+              <IconButton icon="add" size={24} color={c.primary} accessibilityLabel="New list" onPress={() => router.push('/list-form')} />
+            </View>
+          }
+        />
+        <Card>
+          {rows.length > 0 ? (
+            rows
+          ) : (
+            <View style={styles.emptyLists}>
+              <Text style={[typography.callout, { color: c.textMuted }]}>Create lists for projects and areas of life, and group them into folders.</Text>
+              <Pressable onPress={() => router.push('/list-form')} accessibilityRole="button" hitSlop={8}>
+                <Text style={[typography.bodyStrong, { color: c.primary }]}>Create your first list</Text>
+              </Pressable>
+            </View>
+          )}
+        </Card>
+
+        <SectionHeader
+          title="Tags"
+          right={<IconButton icon="add" size={24} color={c.primary} accessibilityLabel="New tag" onPress={() => router.push('/tag-form')} />}
+        />
+        <Card>
+          {(data?.tags ?? []).length > 0 ? (
+            <View style={styles.tags}>
+              {(data?.tags ?? []).map((tag) => (
+                <Pressable
+                  key={tag.id}
+                  onPress={() => router.push({ pathname: '/tag/[id]', params: { id: tag.id } })}
+                  onLongPress={() => router.push({ pathname: '/tag-form', params: { id: tag.id } })}
+                  style={({ pressed }) => [styles.tag, { backgroundColor: alpha(tag.color ?? c.primary, pressed ? 0.28 : 0.14) }]}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Tag ${tag.name}, ${tag.openCount} open`}
+                  accessibilityHint="Long press to edit"
+                >
+                  <View style={[styles.tagDot, { backgroundColor: tag.color ?? c.primary }]} />
+                  <Text style={[typography.callout, { color: c.text, fontWeight: '600' }]}>{tag.name}</Text>
+                  {tag.openCount > 0 ? <Text style={[typography.caption, { color: c.textMuted }]}>{tag.openCount}</Text> : null}
+                </Pressable>
+              ))}
+            </View>
+          ) : (
+            <ListItem
+              title="Create a tag"
+              subtitle="Group tasks across lists, e.g. Studying or Extracurriculars, and give each tag its own notes"
+              icon="pricetag-outline"
+              tint={c.textMuted}
+              chevron
+              last
+              onPress={() => router.push('/tag-form')}
+            />
+          )}
         </Card>
 
         <SectionHeader
@@ -170,30 +262,17 @@ export default function ListsScreen() {
         <SectionHeader title="Views" />
         <Card>
           {VIEWS.map((v, i) => (
-            <ListItem key={v.href} title={v.title} subtitle={v.subtitle} icon={v.icon} tint={c[v.tint]} chevron last={i === VIEWS.length - 1} onPress={() => router.push(v.href)} />
+            <ListItem
+              key={v.href}
+              title={v.title}
+              subtitle={v.subtitle}
+              icon={v.icon}
+              tint={c[v.tint]}
+              chevron
+              last={i === VIEWS.length - 1}
+              onPress={() => router.push(v.href)}
+            />
           ))}
-        </Card>
-
-        <SectionHeader
-          title="Lists"
-          right={
-            <View style={styles.actions}>
-              <IconButton icon="folder-open-outline" size={20} color={c.primary} accessibilityLabel="New folder" onPress={() => setPrompt({ kind: 'newFolder' })} />
-              <IconButton icon="add" size={24} color={c.primary} accessibilityLabel="New list" onPress={() => router.push('/list-form')} />
-            </View>
-          }
-        />
-        <Card>
-          {rows.length > 0 ? (
-            rows
-          ) : (
-            <View style={styles.emptyLists}>
-              <Text style={[typography.callout, { color: c.textMuted }]}>Create lists for projects and areas of life, and group them into folders.</Text>
-              <Pressable onPress={() => router.push('/list-form')} accessibilityRole="button" hitSlop={8}>
-                <Text style={[typography.bodyStrong, { color: c.primary }]}>Create your first list</Text>
-              </Pressable>
-            </View>
-          )}
         </Card>
 
         <Card>
@@ -239,4 +318,11 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', alignItems: 'center', marginRight: -spacing.sm },
   folder: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, minHeight: 52 },
   emptyLists: { padding: spacing.lg, gap: spacing.md },
+  tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  tile: { flexBasis: '31%', flexGrow: 1, borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: radius.lg, padding: spacing.md, gap: 2, minHeight: 104 },
+  tileIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
+  tileTitle: { fontWeight: '600' },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, padding: spacing.md },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radius.pill },
+  tagDot: { width: 8, height: 8, borderRadius: 4 },
 });

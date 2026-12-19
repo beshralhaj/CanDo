@@ -482,6 +482,12 @@ CREATE INDEX IF NOT EXISTS idx_checklist_task_done ON checklist_items(task_id, i
 CREATE INDEX IF NOT EXISTS idx_tasks_start ON tasks(start_at) WHERE start_at IS NOT NULL AND deleted_at IS NULL;
 `;
 
+/** Tags get a description (notes / subtext shown on the tag's page) and a manual order. */
+const MIGRATION_7_TAG_NOTES = `
+ALTER TABLE tags ADD COLUMN description TEXT NOT NULL DEFAULT '';
+ALTER TABLE tags ADD COLUMN updated_at INTEGER;
+`;
+
 export interface Migration {
   version: number;
   name: string;
@@ -500,6 +506,7 @@ export const MIGRATIONS: readonly Migration[] = [
   { version: 4, name: 'ordering_and_delivery', sql: MIGRATION_4_ORDERING },
   { version: 5, name: 'sync_outbox_triggers', sql: MIGRATION_5_OUTBOX },
   { version: 6, name: 'perf_indexes', sql: MIGRATION_6_PERF },
+  { version: 7, name: 'tag_notes', sql: MIGRATION_7_TAG_NOTES },
 ];
 
 export const LATEST_SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

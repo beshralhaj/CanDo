@@ -49,6 +49,12 @@
         }
       ],
       "expo-status-bar",
+      [
+        "expo-navigation-bar",
+        {
+          "enforceContrast": false
+        }
+      ],
       "expo-font",
       [
         "expo-splash-screen",

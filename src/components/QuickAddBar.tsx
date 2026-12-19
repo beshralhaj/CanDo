@@ -31,8 +31,43 @@ const TOKEN_ICONS: Record<TokenKind, ComponentProps<typeof Ionicons>['name']> = 
   pomodoro: 'timer-outline',
 };
 
+export interface PreviewToken {
+  kind: TokenKind;
+  label: string;
+}
+
+/** What the parser understood, as readable labels (no #, ~ or ! symbols). */
+export function previewTokens(parsed: ReturnType<typeof parseTaskInput>): PreviewToken[] {
+  const out: PreviewToken[] = [];
+  const due = formatDue(parsed.dueAt, parsed.isAllDay);
+  if (due) out.push({ kind: 'date', label: due.label });
+  const repeat = describeRRule(parsed.rrule);
+  if (repeat) out.push({ kind: 'repeat', label: repeat });
+  if (parsed.priority !== null) out.push({ kind: 'priority', label: `${PRIORITY_LABELS[parsed.priority]} priority` });
+  for (const tag of parsed.tags) out.push({ kind: 'tag', label: tag });
+  if (parsed.listName) out.push({ kind: 'list', label: parsed.listName });
+  if (parsed.durationMin) out.push({ kind: 'duration', label: `${parsed.durationMin} min` });
+  if (parsed.estimatedPomodoros) out.push({ kind: 'pomodoro', label: `${parsed.estimatedPomodoros} pomodoro${parsed.estimatedPomodoros === 1 ? '' : 's'}` });
+  return out;
+}
+
+/** Icon + label chips for parsed tokens. */
+export function TokenChips({ tokens }: { tokens: PreviewToken[] }) {
+  const theme = useTheme();
+  return (
+    <>
+      {tokens.map((p, i) => (
+        <View key={`${p.kind}-${i}`} style={[styles.token, { backgroundColor: theme.colors.surfaceAlt }]}>
+          <Ionicons name={TOKEN_ICONS[p.kind]} size={12} color={theme.colors.primary} />
+          <Text style={[styles.tokenText, { color: theme.colors.text }]}>{p.label}</Text>
+        </View>
+      ))}
+    </>
+  );
+}
+
 /** Single-line natural-language task input with a live preview of what was understood. */
-export function QuickAddBar({ placeholder = 'Add a task… try "Essay fri 5pm #school !high"', autoFocus, initialText, onSubmit }: QuickAddBarProps) {
+export function QuickAddBar({ placeholder = 'Add a task… e.g. "Essay friday 5pm"', autoFocus, initialText, onSubmit }: QuickAddBarProps) {
   const theme = useTheme();
   const [text, setText] = useState(initialText ?? '');
   // Dictation appends to whatever is typed, so "Call Sam" + 🎙 "tomorrow at 3" works.
@@ -47,18 +82,7 @@ export function QuickAddBar({ placeholder = 'Add a task… try "Essay fri 5pm #s
     if (!keep) setText('');
   };
 
-  const preview: { kind: TokenKind; label: string }[] = [];
-  if (parsed) {
-    const due = formatDue(parsed.dueAt, parsed.isAllDay);
-    if (due) preview.push({ kind: 'date', label: due.label });
-    const repeat = describeRRule(parsed.rrule);
-    if (repeat) preview.push({ kind: 'repeat', label: repeat });
-    if (parsed.priority !== null) preview.push({ kind: 'priority', label: PRIORITY_LABELS[parsed.priority] });
-    for (const tag of parsed.tags) preview.push({ kind: 'tag', label: tag });
-    if (parsed.listName) preview.push({ kind: 'list', label: parsed.listName });
-    if (parsed.durationMin) preview.push({ kind: 'duration', label: `${parsed.durationMin} min` });
-    if (parsed.estimatedPomodoros) preview.push({ kind: 'pomodoro', label: `${parsed.estimatedPomodoros} 🍅` });
-  }
+  const preview = parsed ? previewTokens(parsed) : [];
 
   return (
     <View style={[styles.wrap, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
@@ -91,12 +115,7 @@ export function QuickAddBar({ placeholder = 'Add a task… try "Essay fri 5pm #s
               “{parsed.title}”
             </Text>
           ) : null}
-          {preview.map((p, i) => (
-            <View key={`${p.kind}-${i}`} style={[styles.token, { backgroundColor: theme.colors.surfaceAlt }]}>
-              <Ionicons name={TOKEN_ICONS[p.kind]} size={12} color={theme.colors.primary} />
-              <Text style={[styles.tokenText, { color: theme.colors.text }]}>{p.label}</Text>
-            </View>
-          ))}
+          <TokenChips tokens={preview} />
         </View>
       ) : null}
     </View>

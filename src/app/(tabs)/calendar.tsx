@@ -54,7 +54,7 @@ const VIEWS = [
   { value: 'day', label: 'Day' },
   { value: 'week', label: 'Week' },
   { value: 'month', label: 'Month' },
-  { value: 'timeline', label: 'Gantt' },
+  { value: 'timeline', label: 'Timeline' },
 ] as const;
 
 function rangeFor(view: CalView, anchor: Date, weekStartsOn: 0 | 1, weeks: number): { from: Date; to: Date } {
@@ -100,7 +100,13 @@ export default function CalendarScreen() {
         return { entries: [] as CalendarEntry[], completed: done, timeline: [], unscheduled: [], dayCounts: null };
       }
       if (view === 'year') {
-        return { entries: [] as CalendarEntry[], completed: [], timeline: [], unscheduled: [], dayCounts: await getDayCounts(db, from.getTime(), to.getTime()) };
+        return {
+          entries: [] as CalendarEntry[],
+          completed: [],
+          timeline: [],
+          unscheduled: [],
+          dayCounts: await getDayCounts(db, from.getTime(), to.getTime()),
+        };
       }
       const [tasks, events] = await Promise.all([getTasksInRange(db, from.getTime(), to.getTime(), true), getEventsInRange(db, from.getTime(), to.getTime())]);
       return {
@@ -236,7 +242,16 @@ export default function CalendarScreen() {
           onSlotPress={(at) => addAt(at, false)}
         />
       ) : view === 'timeline' ? (
-        <TimelineView tasks={data?.timeline ?? []} showUnscheduled={false} />
+        <View style={styles.flex}>
+          <View style={[styles.explain, { backgroundColor: c.surface, borderColor: c.border }]}>
+            <Ionicons name="information-circle-outline" size={16} color={c.textMuted} />
+            <Text style={[typography.caption, styles.flex, { color: c.textMuted }]}>
+              Timeline (also called a Gantt chart): every dated task is a bar across the days it runs, so you can see how long things take and where they
+              overlap. Give a task a start date as well as a due date to stretch its bar.
+            </Text>
+          </View>
+          <TimelineView tasks={data?.timeline ?? []} showUnscheduled={false} />
+        </View>
       ) : (
         <Agenda from={from} entries={entries} unscheduledCount={data?.unscheduled.length ?? 0} onAddDay={(d) => addAt(d.getTime(), true)} />
       )}
@@ -403,6 +418,15 @@ function CompletedCalendar({
 }
 
 const styles = StyleSheet.create({
+  explain: {
+    flexDirection: 'row',
+    gap: spacing.xs,
+    marginHorizontal: spacing.lg,
+    marginBottom: spacing.sm,
+    padding: spacing.sm,
+    borderRadius: radius.md,
+    borderWidth: StyleSheet.hairlineWidth,
+  },
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   top: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.xs },

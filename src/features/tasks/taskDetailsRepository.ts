@@ -1,7 +1,7 @@
 import { logActivity } from '@/db/activity';
 import { newId, now, placeholders, type SQLiteDatabase } from '@/db/database';
 
-import type { ActivityEntry, ChecklistItem, Comment, Tag } from './types';
+import type { ActivityEntry, ChecklistItem, Comment, Tag, TagDetail } from './types';
 
 // ───────────────────────── Tags ─────────────────────────
 
@@ -15,6 +15,55 @@ export function colorForTag(name: string): string {
 
 export async function getAllTags(db: SQLiteDatabase): Promise<Tag[]> {
   return db.getAllAsync<Tag>('SELECT id, name, color FROM tags ORDER BY name COLLATE NOCASE');
+}
+
+const TAG_DETAIL_SQL = `SELECT tg.id, tg.name, tg.color, tg.description,
+       (SELECT COUNT(*) FROM task_tags tt JOIN tasks t ON t.id = tt.task_id
+         WHERE tt.tag_id = tg.id AND t.status = 0 AND t.deleted_at IS NULL) AS openCount
+  FROM tags tg`;
+
+/** Every tag with its description and open-task count (the Tags section). */
+export async function getTagDetails(db: SQLiteDatabase): Promise<TagDetail[]> {
+  return db.getAllAsync<TagDetail>(`${TAG_DETAIL_SQL} ORDER BY tg.name COLLATE NOCASE`);
+}
+
+export async function getTagDetail(db: SQLiteDatabase, id: string): Promise<TagDetail | null> {
+  return db.getFirstAsync<TagDetail>(`${TAG_DETAIL_SQL} WHERE tg.id = ?`, id);
+}
+
+export class TagNameTakenError extends Error {
+  constructor(name: string) {
+    super(`A tag called “${name}” already exists.`);
+  }
+}
+
+/** Creates a tag (or updates one when `id` is given): name, colour and its notes. Returns the tag id. */
+export async function saveTag(db: SQLiteDatabase, id: string | null, input: { name: string; color: string | null; description: string }): Promise<string> {
+  const name = input.name.trim().replace(/^#/, '');
+  if (!name) throw new Error('Give the tag a name.');
+  const clash = await db.getFirstAsync<{ id: string }>('SELECT id FROM tags WHERE name = ? COLLATE NOCASE', name);
+  if (clash && clash.id !== id) throw new TagNameTakenError(name);
+  const description = input.description.trim();
+  if (id) {
+    await db.runAsync('UPDATE tags SET name = ?, color = ?, description = ?, updated_at = ? WHERE id = ?', name, input.color, description, now(), id);
+    return id;
+  }
+  const newTagId = newId();
+  await db.runAsync(
+    'INSERT INTO tags (id, name, color, description, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+    newTagId,
+    name,
+    input.color ?? colorForTag(name),
+    description,
+    now(),
+    now(),
+  );
+  return newTagId;
+}
+
+/** Deletes a tag. Its tasks are kept; they just lose the tag. */
+export async function deleteTag(db: SQLiteDatabase, id: string): Promise<void> {
+  await db.runAsync('DELETE FROM tags WHERE id = ?', id);
 }
 
 export async function getTaskTags(db: SQLiteDatabase, taskId: string): Promise<Tag[]> {

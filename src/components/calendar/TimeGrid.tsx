@@ -23,6 +23,9 @@ export function TimeGrid({ days, entries, onSlotPress }: TimeGridProps) {
   const c = theme.colors;
   const [width, setWidth] = useState(0);
   const colW = width > 0 ? (width - GUTTER) / days.length : 0;
+  // Narrow columns (a 7-day week on a phone) get smaller text that wraps, so titles stay readable.
+  const narrow = colW > 0 && colW < 80;
+  const lineH = narrow ? 12 : 15;
   const now = new Date();
   const nowMin = now.getHours() * 60 + now.getMinutes();
 
@@ -63,7 +66,7 @@ export function TimeGrid({ days, entries, onSlotPress }: TimeGridProps) {
                   style={[styles.allDayChip, { backgroundColor: alpha(e.color ?? c.primary, 0.18) }]}
                   accessibilityRole="button"
                 >
-                  <Text style={[styles.chipText, { color: c.text }]} numberOfLines={1}>
+                  <Text style={[styles.chipText, narrow && styles.chipTextNarrow, { color: c.text }]} numberOfLines={2}>
                     {e.title}
                   </Text>
                 </Pressable>
@@ -117,7 +120,11 @@ export function TimeGrid({ days, entries, onSlotPress }: TimeGridProps) {
                     accessibilityRole="button"
                     accessibilityLabel={`${p.entry.title}, ${format(p.entry.start, 'HH:mm')}`}
                   >
-                    <Text style={[styles.blockText, { color: c.text }, done && styles.strike]} numberOfLines={Math.max(1, Math.floor(p.height / 18))}>
+                    <Text
+                      style={[styles.blockText, narrow && styles.blockTextNarrow, { color: c.text, lineHeight: lineH }, done && styles.strike]}
+                      numberOfLines={Math.max(1, Math.floor(((p.height / 60) * HOUR_H - 6) / lineH))}
+                      textBreakStrategy="simple"
+                    >
                       {p.entry.title}
                     </Text>
                     {p.height >= 40 && colW > 70 ? <Text style={[styles.blockTime, { color: c.textMuted }]}>{format(p.entry.start, 'HH:mm')}</Text> : null}
@@ -144,13 +151,15 @@ const styles = StyleSheet.create({
   allDayCol: { gap: 2, paddingHorizontal: 1 },
   allDayChip: { borderRadius: 4, paddingHorizontal: 4, paddingVertical: 2 },
   chipText: { fontSize: 11, fontWeight: '600' },
+  chipTextNarrow: { fontSize: 9 },
   hourRow: { position: 'absolute', left: 0, right: 0, height: HOUR_H, borderTopWidth: StyleSheet.hairlineWidth },
   hourLabel: { marginTop: -7, paddingRight: 6, textAlign: 'right' },
   gutterText: { fontSize: 10, fontWeight: '600' },
   dayCol: { position: 'absolute', top: 0, height: 24 * HOUR_H, borderLeftWidth: StyleSheet.hairlineWidth },
   slot: { position: 'absolute', left: 0, right: 0, height: HOUR_H },
-  block: { position: 'absolute', borderRadius: radius.sm - 2, borderLeftWidth: 3, paddingHorizontal: 4, paddingVertical: 2, overflow: 'hidden' },
+  block: { position: 'absolute', borderRadius: radius.sm - 2, borderLeftWidth: 3, paddingHorizontal: 3, paddingVertical: 2, overflow: 'hidden' },
   blockText: { fontSize: 12, fontWeight: '600' },
+  blockTextNarrow: { fontSize: 10 },
   blockTime: { fontSize: 10, fontWeight: '500' },
   strike: { textDecorationLine: 'line-through' },
   nowLine: { position: 'absolute', left: -3, right: 0, height: 2 },

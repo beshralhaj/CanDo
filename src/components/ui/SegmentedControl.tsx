@@ -29,7 +29,12 @@ export function SegmentedControl<T extends string>({ segments, value, onChange, 
         accessibilityState={{ selected: active }}
         style={[styles.segment, !scrollable && styles.stretch, active && [styles.active, { backgroundColor: c.surface, shadowColor: c.shadow }]]}
       >
-        <Text style={[typography.callout, { color: active ? c.text : c.textMuted, fontWeight: active ? '700' : '500' }]} numberOfLines={1}>
+        <Text
+          style={[typography.callout, { color: active ? c.text : c.textMuted, fontWeight: active ? '700' : '500' }]}
+          numberOfLines={1}
+          adjustsFontSizeToFit={!scrollable}
+          minimumFontScale={0.75}
+        >
           {s.label}
         </Text>
       </Pressable>
@@ -42,12 +47,16 @@ export function SegmentedControl<T extends string>({ segments, value, onChange, 
       </ScrollView>
     );
   }
-  return <View style={[styles.track, { backgroundColor: c.fill }]} accessibilityRole="tablist">{items}</View>;
+  return (
+    <View style={[styles.track, { backgroundColor: c.fill }]} accessibilityRole="tablist">
+      {items}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
   track: { flexDirection: 'row', padding: 3, borderRadius: radius.md, gap: 2 },
   segment: { paddingVertical: 8, paddingHorizontal: spacing.md, borderRadius: radius.sm + 1, alignItems: 'center', justifyContent: 'center', minHeight: 36 },
-  stretch: { flex: 1 },
+  stretch: { flex: 1, paddingHorizontal: 2 },
   active: { shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
 });

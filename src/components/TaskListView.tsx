@@ -18,7 +18,13 @@ import { ListItem } from './ui/ListItem';
 import { Sheet } from './ui/Sheet';
 import { TaskRow } from './TaskRow';
 
-type Row = { kind: 'task'; task: TaskListItem } | { kind: 'header'; id: string; title: string; count: number; collapsed: boolean };
+type Row =
+  | { kind: 'task'; task: TaskListItem }
+  | { kind: 'header'; id: string; title: string; count: number; collapsed: boolean }
+  // The screen's own header and the empty state are rows too: FlashList's ListHeaderComponent isn't re-measured
+  // when it grows after data loads, which let the first tasks cover it (e.g. the Today greeting).
+  | { kind: 'top' }
+  | { kind: 'empty' };
 
 interface TaskListViewProps {
   tasks: TaskListItem[];
@@ -41,16 +47,21 @@ export function TaskListView({ tasks, mode = 'default', groupCompleted = false, 
   const [actions, setActions] = useState<TaskListItem | null>(null);
 
   const rows = useMemo<Row[]>(() => {
-    if (!groupCompleted) return tasks.map((task) => ({ kind: 'task', task }));
+    const out: Row[] = header ? [{ kind: 'top' }] : [];
+    if (tasks.length === 0) {
+      out.push({ kind: 'empty' });
+      return out;
+    }
+    if (!groupCompleted) return [...out, ...tasks.map((task): Row => ({ kind: 'task', task }))];
     const open = tasks.filter((t) => t.status !== 1);
     const done = tasks.filter((t) => t.status === 1);
-    const out: Row[] = open.map((task) => ({ kind: 'task', task }));
+    out.push(...open.map((task): Row => ({ kind: 'task', task })));
     if (done.length > 0) {
       out.push({ kind: 'header', id: 'completed', title: 'Completed', count: done.length, collapsed: completedCollapsed });
       if (!completedCollapsed) out.push(...done.map((task): Row => ({ kind: 'task', task })));
     }
     return out;
-  }, [tasks, groupCompleted, completedCollapsed]);
+  }, [tasks, groupCompleted, completedCollapsed, header]);
 
   const onToggle = useCallback(
     async (task: TaskListItem) => {
@@ -128,6 +139,8 @@ export function TaskListView({ tasks, mode = 'default', groupCompleted = false, 
 
   const renderItem = useCallback(
     ({ item }: { item: Row }) => {
+      if (item.kind === 'top') return header ?? null;
+      if (item.kind === 'empty') return <EmptyState icon={empty.icon} title={empty.title} message={empty.message} />;
       if (item.kind === 'header') {
         return (
           <Pressable
@@ -145,7 +158,7 @@ export function TaskListView({ tasks, mode = 'default', groupCompleted = false, 
       }
       return <TaskRow task={item.task} showList={showList} trashed={mode === 'trash'} onToggle={onToggle} onPress={onPress} onLongPress={onLongPress} />;
     },
-    [mode, onLongPress, onPress, onToggle, showList, theme],
+    [mode, onLongPress, onPress, onToggle, showList, theme, header, empty],
   );
 
   return (
@@ -153,10 +166,8 @@ export function TaskListView({ tasks, mode = 'default', groupCompleted = false, 
       <FlashList
         data={rows}
         renderItem={renderItem}
-        keyExtractor={(row) => (row.kind === 'task' ? row.task.id : `header-${row.id}`)}
+        keyExtractor={(row) => (row.kind === 'task' ? row.task.id : row.kind === 'header' ? `header-${row.id}` : row.kind)}
         getItemType={(row) => row.kind}
-        ListHeaderComponent={header}
-        ListEmptyComponent={<EmptyState icon={empty.icon} title={empty.title} message={empty.message} />}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
       />

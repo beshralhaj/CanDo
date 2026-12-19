@@ -24,7 +24,7 @@ const EMPTY_COPY: Record<SmartListKey, { title: string; message: string }> = {
   today: { title: 'Nothing due today', message: 'Enjoy the space — or plan something with “today 4pm”.' },
   tomorrow: { title: 'Tomorrow is open', message: 'Tasks due tomorrow show up here.' },
   next7: { title: 'A calm week ahead', message: 'Tasks due in the next 7 days show up here.' },
-  high: { title: 'No high-priority tasks', message: 'Add “!high” to a task to flag it.' },
+  high: { title: 'No high-priority tasks', message: 'Set a task to high priority (or type “!high” when adding it) to see it here.' },
   completed: { title: 'Nothing completed yet', message: 'Finished tasks are kept here.' },
   trash: { title: 'Trash is empty', message: 'Deleted tasks wait here until you empty the Trash.' },
 };

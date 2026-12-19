@@ -351,9 +351,15 @@ function TaskEditor({ task, ancestors, subtasks, checklist, tags, comments, acti
             {tags.map((tag) => (
               <Chip
                 key={tag.id}
-                label={`#${tag.name}  ×`}
+                label={tag.name}
                 color={tag.color ?? undefined}
-                onPress={() => void mutate((db) => removeTagFromTask(db, task.id, tag.id))}
+                onPress={() => router.push({ pathname: '/tag/[id]', params: { id: tag.id } })}
+                onLongPress={() =>
+                  Alert.alert(`Remove “${tag.name}” from this task?`, undefined, [
+                    { text: 'Cancel', style: 'cancel' },
+                    { text: 'Remove', style: 'destructive', onPress: () => void mutate((db) => removeTagFromTask(db, task.id, tag.id)) },
+                  ])
+                }
               />
             ))}
           </View>
@@ -365,7 +371,7 @@ function TaskEditor({ task, ancestors, subtasks, checklist, tags, comments, acti
               if (name) void mutate((db) => addTagToTask(db, task.id, name));
               setTagText('');
             }}
-            placeholder="Add tag"
+            placeholder="Add tag (tap a tag to open it, hold to remove)"
             placeholderTextColor={c.textFaint}
             autoCapitalize="none"
             returnKeyType="done"

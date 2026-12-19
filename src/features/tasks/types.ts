@@ -55,6 +55,13 @@ export interface Tag {
   color: string | null;
 }
 
+/** A tag with its notes and usage, for the Tags section and tag pages. */
+export interface TagDetail extends Tag {
+  description: string;
+  /** Open (not done, not deleted) tasks with this tag. */
+  openCount: number;
+}
+
 export interface Task {
   id: string;
   listId: string;

@@ -39,7 +39,8 @@ function ensureAudioMode(): void {
 
 function sync(state: Pick<AmbientState, 'playing' | 'volumes' | 'master'>): void {
   for (const sound of AMBIENT_SOUNDS) {
-    const level = state.volumes[sound.id] * state.master;
+    // Sliders are linear but hearing is logarithmic: squaring gives fine control at the quiet end.
+    const level = (state.volumes[sound.id] * state.master) ** 2;
     const existing = players.get(sound.id);
     if (!state.playing || level <= 0) {
       if (existing) {
