@@ -15,15 +15,15 @@ export interface Preferences {
   showCompleted: boolean;
   /** List new quick-add tasks land in when no ~list token is typed. */
   defaultListId: string;
-  /** Email of the Google account signed in for Calendar and sync, or null. */
+  /** Email of the Google account signed in for Google Calendar, or null. */
   googleAccount: string | null;
-  /** Sync through Google Drive's app folder. */
-  googleSync: boolean;
-  /** Random id naming this device's sync file. */
+  /** Email of the signed-in CanDo account (sync across devices), or null. Tokens and keys live in SecureStore. */
+  accountEmail: string | null;
+  /** Random id naming this device's sync copy. */
   syncDeviceId: string;
   /** Last successful sync (epoch ms), or 0. */
   lastSyncAt: number;
-  /** Drive file id → modifiedTime already merged. */
+  /** Device id → updated_at of the synced copies already merged. */
   syncSeen: Record<string, string>;
   /** First day of week for NLP + calendar: 0 = Sunday, 1 = Monday. */
   weekStartsOn: 0 | 1;
@@ -49,7 +49,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   showCompleted: true,
   defaultListId: 'inbox',
   googleAccount: null,
-  googleSync: false,
+  accountEmail: null,
   syncDeviceId: '',
   lastSyncAt: 0,
   syncSeen: {},

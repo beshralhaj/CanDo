@@ -4,14 +4,13 @@ import { Platform } from 'react-native';
 import { getPreference, setPreference } from '@/db/preferences';
 
 /**
- * Sign in with Google, used for Google Calendar and for syncing through the user's own Google Drive
- * (the hidden app folder, which only CanDo can see). No CanDo server is involved: the phone talks to
+ * Sign in with Google, used for Google Calendar (read-only). The phone talks to
  * Google directly with a short-lived access token from the system's Google account.
  *
  * The OAuth client ID is public (not a secret) and is set in app.json → expo.extra.googleWebClientId.
  * Until it's set, the Google screen explains how to create one instead of offering a broken button.
  */
-export const GOOGLE_SCOPES = ['https://www.googleapis.com/auth/calendar.readonly', 'https://www.googleapis.com/auth/drive.appdata'];
+export const GOOGLE_SCOPES = ['https://www.googleapis.com/auth/calendar.readonly'];
 
 export function googleWebClientId(): string | null {
   const id = (Constants.expoConfig?.extra as { googleWebClientId?: unknown } | undefined)?.googleWebClientId;

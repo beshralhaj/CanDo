@@ -2,7 +2,7 @@ import type { SQLiteDatabase } from '@/db/database';
 import { SYNCED_TABLES, type SyncedTable } from '@/db/schema';
 
 /**
- * Device snapshots for sync. Each device keeps one file (in the user's Google Drive app folder) holding
+ * Device snapshots for sync. Each device keeps one copy (encrypted, in the user's CanDo account) holding
  * every synced row plus recent deletions ("tombstones", from the sync outbox). Merging is per row:
  * a row missing here is added; a row present on both sides keeps the newer `updated_at`; a tombstone
  * removes a row that wasn't edited after the deletion. Merging is order-independent, so any number

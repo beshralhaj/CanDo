@@ -5,6 +5,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Logo } from '@/components/Logo';
 import { Card } from '@/components/ui/Card';
 import { ListItem } from '@/components/ui/ListItem';
+import { useAccount } from '@/features/account/account';
 import { googleAccount } from '@/features/google/googleAuth';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { getPreference } from '@/db/preferences';
@@ -21,6 +22,7 @@ const MODE_LABEL = { system: 'System', light: 'Light', dark: 'Dark', amoled: 'AM
 export default function SettingsScreen() {
   const theme = useTheme();
   const c = theme.colors;
+  const accountEmail = useAccount((s) => s.email);
   const presetId = useThemeStore((s) => s.presetId);
   const colorMode = useThemeStore((s) => s.colorMode);
   const provider = useAiPrefsStore((s) => s.provider);
@@ -68,8 +70,16 @@ export default function SettingsScreen() {
           onPress={() => router.push('/settings/calendars')}
         />
         <ListItem
-          title="Google"
-          subtitle={googleAccount() ?? 'Google Calendar and sync across devices'}
+          title="Account & sync"
+          subtitle={accountEmail ?? 'Sync your tasks across phones and tablets'}
+          icon="person-circle-outline"
+          tint={c.info}
+          chevron
+          onPress={() => router.push('/settings/account')}
+        />
+        <ListItem
+          title="Google Calendar"
+          subtitle={googleAccount() ?? 'Show your Google calendars'}
           icon="logo-google"
           tint={c.primary}
           chevron

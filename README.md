@@ -29,7 +29,7 @@ Tags can carry notes (e.g. *studying*, *extracurriculars*) and open their own pa
 
 **Bring your data:** Settings → Import reads exports from **Todoist, TickTick and Notion** (CSV or the zip they give you) and Markdown checklists. **Share → CanDo** from Gmail, Chrome or any app turns the shared text or link into a task.
 
-**Sync (optional):** Settings → Google signs in with your Google account to show Google Calendar events and sync across your phones and tablets through a hidden CanDo folder in *your own* Google Drive. There is no CanDo server.
+**Sync (optional):** Settings → Account & sync creates a CanDo account (email + password) and keeps your phones and tablets in step. Everything is **encrypted on the phone** with your password before upload, so the server only ever stores scrambled data. Settings → Google Calendar can also show your Google calendars (read-only); for a no-sign-in option, paste a calendar's secret iCal link into Settings → Calendar subscriptions.
 
 Tasks also get a custom repeat editor (every N days/weeks/months/years, weekdays, end date or count), voice notes, and manual drag ordering. Calendar adds 3-Day, Multi-Week and Year views. Settings → Backup exports JSON or the raw `.db` file.
 
@@ -41,7 +41,7 @@ Search, Habits and Settings are always in the header; the **+** button (quick ad
 2. Open the file. If Android asks, allow your browser or file manager to **install unknown apps**.
 3. Tap **Install**. Updates to the app's code arrive automatically over the air; new releases with native changes come as a new APK you install over the old one (your data stays).
 
-Requires Android 7.0 or newer. CanDo has no ads, no CanDo accounts and no tracking; your data stays on the phone unless you turn on Google sync, which stores it only in your own Google Drive.
+Requires Android 7.0 or newer. CanDo has no ads and no tracking, and an account is optional; your data stays on the phone unless you sign in to sync, and then it leaves the phone only end-to-end encrypted.
 
 ## Run it in Expo Go
 
@@ -86,16 +86,29 @@ Keys are stored only in the device keystore via `expo-secure-store`: never in SQ
 
 Anthropic requests use the Messages API with `anthropic-version: 2026-10-21` and send no `temperature` / `top_p` / `top_k`.
 
-## Set up Google sign-in (for builders)
+## Set up accounts and sync (for builders)
 
-Google Calendar and sync need an OAuth client that matches the app's signing key. Do this once per build setup:
+Accounts use a free [Supabase](https://supabase.com) project as a dumb, encrypted mailbox. Do this once:
 
-1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Google Calendar API** and **Google Drive API**.
-2. Configure the OAuth consent screen (External) with the scopes `calendar.readonly` and `drive.appdata`. While the app is in Testing, add the accounts that will sign in as test users.
+1. Create a free Supabase project.
+2. In its **SQL editor**, run [`supabase/setup.sql`](supabase/setup.sql). It creates two tables with row-level security and a `delete_account()` function.
+3. **Authentication → URL configuration:** add `cando://account` to the redirect URLs (used by the confirmation and password-reset emails).
+4. **Email:** Supabase's built-in email sender only delivers a few emails an hour, and only to your own team's addresses. Either turn off **Confirm email** (Authentication → Sign in / Providers → Email) so sign-up is instant, or add a free SMTP sender such as Brevo or Resend so confirmation and reset emails reach everyone.
+5. Put the **Project URL** and the **anon / publishable key** (Project settings → API) in `app.json` → `expo.extra.supabaseUrl` and `expo.extra.supabaseAnonKey`. Both are public by design; row-level security protects the data. Never put the `service_role` key in the app.
+6. Build again.
+
+How the encryption works: the password is stretched on the phone (PBKDF2-SHA256, 200,000 rounds, salted with the email) into two keys. One is sent to Supabase as the account password, so Supabase never sees the real one. The other unlocks a random data key that encrypts every sync copy with XChaCha20-Poly1305. Because nobody else holds that key, a forgotten password can't recover the synced copy: the reset deletes it and each device uploads its tasks again. Free Supabase projects pause after a week with no activity; resume them from the dashboard.
+
+## Set up Google Calendar (for builders, optional)
+
+Google Calendar needs an OAuth client that matches the app's signing key. Do this once per build setup:
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Google Calendar API**.
+2. Configure the OAuth consent screen (External) with the scope `calendar.readonly`. While the app is in Testing, add the accounts that will sign in as test users.
 3. Create an **Android** OAuth client: package `app.cando.mobile`, SHA-1 from `npx eas-cli@latest credentials -p android`.
 4. Create a **Web application** OAuth client and put its client ID in `app.json` → `expo.extra.googleWebClientId`, then build again.
 
-Without it, Settings → Google shows these steps instead of a sign-in button; everything else works.
+Without it, Settings → Google Calendar shows these steps instead of a sign-in button; everything else works.
 
 ## Build an installable APK
 

@@ -66,6 +66,10 @@ import { loadFocusData, loadHabitsData, loadProgressData, loadWidgetTasks } from
 import { applyImport } from '../src/features/import/applyImport';
 import { draftFromShared } from '../src/features/share/sharedText';
 import { buildSnapshot, mergeSnapshots, parseSnapshot } from '../src/features/sync/snapshot';
+import { runCloudSync } from '../src/features/sync/cloudSync';
+import { deriveKeys, openText, sealText, unwrapKey, wrapKey } from '../src/features/account/crypto';
+import { replaceDataKey, unlockDataKey } from '../src/features/account/keys';
+import { AccountError, createSupabaseClient, type Session } from '../src/features/account/supabaseClient';
 import { parseGoogleEvents } from '../src/features/google/googleCalendarParse';
 import { countImported, parseExportFile, readExport } from '../src/features/import/importers';
 import { NodeDb } from './node-db';
@@ -722,6 +726,129 @@ async function main() {
   assert.ok(toA.updated >= 1 && toB.deleted >= 1);
   rawB.exec('PRAGMA foreign_key_check');
   console.log('✓ sync snapshots: full copy, out-of-order parents, newer edit wins, deletions, no echo');
+
+  // Accounts: end-to-end encryption and two devices syncing through a fake Supabase server.
+  const keysA = await deriveKeys(' Me@Example.com ', 'correct horse', 1000);
+  const keysA2 = await deriveKeys('me@example.com', 'correct horse', 1000);
+  const keysWrong = await deriveKeys('me@example.com', 'wrong horse', 1000);
+  assert.equal(keysA.authSecret, keysA2.authSecret, 'email is normalised');
+  assert.notEqual(keysA.authSecret, keysWrong.authSecret);
+  assert.ok(!keysA.authSecret.includes('horse') && keysA.authSecret.length === 64, 'server gets a derived secret, not the password');
+  const dataKey = new Uint8Array(32).fill(7);
+  const wrapped = wrapKey(keysA.kek, dataKey, 'k1');
+  assert.deepEqual([...unwrapKey(keysA.kek, wrapped, 'k1')], [...dataKey]);
+  assert.throws(() => unwrapKey(keysWrong.kek, wrapped, 'k1'), 'wrong password cannot unwrap');
+  const sealed = sealText(dataKey, '{"hello":"world"}', 'u:d');
+  assert.ok(!sealed.includes('hello'), 'ciphertext hides the content');
+  assert.equal(openText(dataKey, sealed, 'u:d'), '{"hello":"world"}');
+  assert.throws(() => openText(dataKey, sealed, 'u:other'), 'copy is bound to its device');
+
+  // Fake Supabase: auth endpoints + PostgREST for sync_keys / sync_files, scoped to the signed-in user.
+  const fake = {
+    users: new Map<string, { id: string; pw: string }>(),
+    keys: new Map<string, { key_id: string; wrapped_key: string }>(),
+    files: new Map<string, Record<string, string>>(),
+    clock: 0,
+    requests: [] as string[],
+  };
+  const fakeFetch = (async (input: string, init: { method?: string; headers: Record<string, string>; body?: string }) => {
+    const u = new URL(input);
+    const method = init.method ?? 'GET';
+    const body = init.body ? JSON.parse(init.body) : null;
+    fake.requests.push(`${method} ${u.pathname} ${init.body ?? ''}`);
+    const json = (status: number, data: unknown) =>
+      ({ ok: status < 300, status, json: async () => data, text: async () => (data === null ? '' : JSON.stringify(data)) }) as Response;
+    const token = (id: string) => ({
+      access_token: `at-${id}`,
+      refresh_token: `rt-${id}`,
+      expires_in: 3600,
+      user: { id, email: [...fake.users].find(([, v]) => v.id === id)?.[0] },
+    });
+    if (u.pathname === '/auth/v1/signup') {
+      if (fake.users.has(body.email)) return json(422, { error_code: 'user_already_exists', msg: 'exists' });
+      fake.users.set(body.email, { id: `user-${fake.users.size + 1}`, pw: body.password });
+      return json(200, token(fake.users.get(body.email)!.id));
+    }
+    if (u.pathname === '/auth/v1/token') {
+      const user = fake.users.get(body.email);
+      if (!user || user.pw !== body.password) return json(400, { error_code: 'invalid_credentials', msg: 'Invalid login credentials' });
+      return json(200, token(user.id));
+    }
+    const uid = (init.headers.Authorization ?? '').replace('Bearer at-', '');
+    if (!uid.startsWith('user-')) return json(401, { message: 'JWT expired' });
+    if (u.pathname === '/auth/v1/user' && method === 'PUT') {
+      for (const v of fake.users.values()) if (v.id === uid) v.pw = body.password;
+      return json(200, {});
+    }
+    if (u.pathname === '/rest/v1/sync_keys') {
+      if (method === 'GET') return json(200, fake.keys.has(uid) ? [fake.keys.get(uid)] : []);
+      fake.keys.set(uid, { key_id: body.key_id ?? fake.keys.get(uid)?.key_id, wrapped_key: body.wrapped_key });
+      return json(201, null);
+    }
+    if (u.pathname === '/rest/v1/sync_files') {
+      const mine = [...fake.files.values()].filter((f) => f.user_id === uid);
+      if (method === 'DELETE') {
+        for (const f of mine) fake.files.delete(`${uid}/${f.device_id}`);
+        return json(204, null);
+      }
+      if (method === 'POST') {
+        assert.equal(body.user_id, uid);
+        fake.files.set(`${uid}/${body.device_id}`, { ...body, updated_at: `t${++fake.clock}` });
+        return json(201, null);
+      }
+      const dev = u.searchParams.get('device_id')?.replace(/^eq\./, '');
+      const cols = (u.searchParams.get('select') ?? '').split(',');
+      return json(
+        200,
+        mine.filter((f) => !dev || f.device_id === dev).map((f) => Object.fromEntries(cols.map((c) => [c, f[c]]))),
+      );
+    }
+    return json(404, { message: 'not found' });
+  }) as unknown as typeof fetch;
+  const memStore = () => {
+    let saved: Session | null = null;
+    return { load: async () => saved, save: async (x: Session | null) => void (saved = x) };
+  };
+  const clientA = createSupabaseClient({ url: 'https://fake.supabase.co', anonKey: 'anon-key-xxxxxxxxxxxxxxxx', store: memStore(), fetchFn: fakeFetch });
+  const clientB = createSupabaseClient({ url: 'https://fake.supabase.co', anonKey: 'anon-key-xxxxxxxxxxxxxxxx', store: memStore(), fetchFn: fakeFetch });
+  const sessA = await clientA.signUp('me@example.com', keysA.authSecret, 'cando://account');
+  assert.ok(sessA);
+  await assert.rejects(clientB.signIn('me@example.com', keysWrong.authSecret), (e: AccountError) => e.message === 'Wrong email or password.');
+  const sessB = await clientB.signIn('me@example.com', keysA2.authSecret);
+  const dkA = await unlockDataKey(clientA, keysA.kek, sessA.userId);
+  const dkB = await unlockDataKey(clientB, keysA2.kek, sessB.userId);
+  assert.deepEqual([...dkA.key], [...dkB.key], 'both devices unlock the same data key');
+
+  const rawC = new DatabaseSync(':memory:');
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const dbC = new NodeDb(rawC) as any;
+  await migrateDbIfNeeded(dbC);
+  const cloudTask = await createTaskFromText(db, 'Cloud synced task');
+  assert.ok(cloudTask);
+  const upA = await runCloudSync(db, { client: clientA, userId: sessA.userId, deviceId: 'phone', dataKey: dkA, seen: {} });
+  assert.equal(upA.pushed, true);
+  assert.ok(![...fake.files.values()].some((f) => f.data.includes('Cloud synced task')), 'server never sees task text');
+  const downC = await runCloudSync(dbC, { client: clientB, userId: sessB.userId, deviceId: 'tablet', dataKey: dkB, seen: {} });
+  assert.ok(downC.added > 5 && downC.devices === 2);
+  assert.equal((await getTask(dbC, cloudTask))?.title, 'Cloud synced task', 'tablet receives the task');
+  await new Promise((r) => setTimeout(r, 5));
+  await updateTask(dbC, cloudTask, { title: 'Edited on tablet' });
+  const upC = await runCloudSync(dbC, { client: clientB, userId: sessB.userId, deviceId: 'tablet', dataKey: dkB, seen: downC.seen });
+  assert.equal(upC.pushed, true);
+  const backA = await runCloudSync(db, { client: clientA, userId: sessA.userId, deviceId: 'phone', dataKey: dkA, seen: upA.seen });
+  assert.equal((await getTask(db, cloudTask))?.title, 'Edited on tablet', 'phone receives the edit');
+  const quiet = await runCloudSync(db, { client: clientA, userId: sessA.userId, deviceId: 'phone', dataKey: dkA, seen: backA.seen });
+  assert.deepEqual([quiet.added, quiet.updated, quiet.deleted, quiet.pushed], [0, 0, 0, false], 'nothing to do when up to date');
+
+  // Forgotten password on the tablet: new key, old copies gone, the phone is told to sign in again.
+  const fresh = await replaceDataKey(clientB, (await deriveKeys('me@example.com', 'new horse', 1000)).kek, sessB.userId);
+  assert.notEqual(fresh.keyId, dkA.keyId);
+  assert.equal([...fake.files.values()].length, 0, 'old encrypted copies deleted');
+  await assert.rejects(
+    runCloudSync(db, { client: clientA, userId: sessA.userId, deviceId: 'phone', dataKey: dkA, seen: {} }),
+    (e: AccountError) => e.code === 'key_changed',
+  );
+  console.log('✓ accounts: derived secrets, wrapped key, encrypted copies, two devices via fake Supabase, password reset');
 
   console.log('\nAll feature checks passed.');
 }

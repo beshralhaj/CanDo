@@ -85,7 +85,8 @@ function RootNavigator() {
             <Stack.Screen name="settings/security" options={{ title: 'App lock' }} />
             <Stack.Screen name="settings/backup" options={{ title: 'Backup & restore' }} />
             <Stack.Screen name="settings/import" options={{ title: 'Import from other apps' }} />
-            <Stack.Screen name="settings/google" options={{ title: 'Google' }} />
+            <Stack.Screen name="settings/google" options={{ title: 'Google Calendar' }} />
+            <Stack.Screen name="settings/account" options={{ title: 'Account & sync' }} />
             <Stack.Screen name="settings/general" options={{ title: 'Preferences' }} />
             <Stack.Screen name="add" options={{ title: 'Quick add', presentation: 'modal' }} />
             <Stack.Screen name="share" options={{ title: 'Add to CanDo', presentation: 'modal' }} />
