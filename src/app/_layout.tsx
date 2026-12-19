@@ -87,6 +87,7 @@ function RootNavigator() {
             <Stack.Screen name="settings/import" options={{ title: 'Import from other apps' }} />
             <Stack.Screen name="settings/general" options={{ title: 'Preferences' }} />
             <Stack.Screen name="add" options={{ title: 'Quick add', presentation: 'modal' }} />
+            <Stack.Screen name="share" options={{ title: 'Add to CanDo', presentation: 'modal' }} />
             <Stack.Screen name="list-form" options={{ title: 'List', presentation: 'modal' }} />
             <Stack.Screen name="tag-form" options={{ title: 'Tag', presentation: 'modal' }} />
             <Stack.Screen name="habit-form" options={{ title: 'Habit', presentation: 'modal' }} />

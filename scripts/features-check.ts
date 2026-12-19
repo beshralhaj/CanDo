@@ -39,6 +39,7 @@ import { completeTask, createTaskFromText, getSubtasks, getTask, getTasksForList
 
 import { loadFocusData, loadHabitsData, loadProgressData, loadWidgetTasks } from '../src/widget/widgetData';
 import { applyImport } from '../src/features/import/applyImport';
+import { draftFromShared } from '../src/features/share/sharedText';
 import { countImported, parseExportFile, readExport } from '../src/features/import/importers';
 import { NodeDb } from './node-db';
 
@@ -562,6 +563,19 @@ async function main() {
   assert.equal(withDone.lists, 0, 'existing list reused');
   raw.exec('PRAGMA foreign_key_check');
   console.log('✓ import: Todoist CSV, TickTick backup, Notion CSV, Markdown, zip entries, lists/folders created');
+
+  // Shared text → task draft.
+  const email = draftFromShared(['Subject: Field trip form due Friday\nFrom: Ms. Lee <lee@school.org>\n\nPlease sign and return. https://school.org/forms/42']);
+  assert.equal(email.title, 'Field trip form due Friday');
+  assert.equal(email.link, 'https://school.org/forms/42');
+  assert.match(email.notes, /sign and return/);
+  const plain = draftFromShared(['Call the dentist']);
+  assert.deepEqual(plain, { title: 'Call the dentist', notes: '', link: null });
+  const bareLink = draftFromShared(['https://www.example.com/article?id=1']);
+  assert.equal(bareLink.title, 'Read example.com');
+  const long = draftFromShared(['x'.repeat(300)]);
+  assert.ok(long.title.length <= 120);
+  console.log('✓ share to CanDo: email subject, links, plain text, long text');
 
   console.log('\nAll feature checks passed.');
 }

@@ -204,6 +204,8 @@ export const createTaskInTransaction = insertTask;
 
 export interface QuickAddContext {
   listId?: string;
+  /** Notes for the new task (e.g. the rest of a shared message). */
+  notes?: string;
   parentId?: string | null;
   /** Applied when the text itself does not specify them (e.g. adding from "Tomorrow"). */
   defaults?: Pick<NewTaskInput, 'dueAt' | 'priority' | 'isAllDay'>;
@@ -226,6 +228,7 @@ export async function createTaskFromText(
   return createTask(db, {
     title: parsed.title,
     listId,
+    notes: context.notes,
     parentId: context.parentId ?? null,
     priority: parsed.priority ?? context.defaults?.priority ?? 0,
     dueAt: hasDate ? parsed.dueAt : (context.defaults?.dueAt ?? null),
