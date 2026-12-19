@@ -109,6 +109,10 @@
             "shortcut_kova": {
               "foregroundImage": "./assets/shortcuts/kova.png",
               "backgroundColor": "#F8FAFC"
+            },
+            "shortcut_focus": {
+              "foregroundImage": "./assets/shortcuts/focus.png",
+              "backgroundColor": "#F8FAFC"
             }
           }
         }
@@ -136,6 +140,51 @@
               "maxResizeHeight": "520dp",
               "resizeMode": "horizontal|vertical",
               "previewImage": "./assets/widget-preview.png",
+              "updatePeriodMillis": 1800000,
+              "widgetCategory": "home_screen"
+            },
+            {
+              "name": "FocusTimer",
+              "label": "CanDo · Focus",
+              "description": "Today's focus time with one-tap Pomodoro and stopwatch",
+              "minWidth": "180dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 3,
+              "targetCellHeight": 2,
+              "maxResizeWidth": "520dp",
+              "maxResizeHeight": "520dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-preview-focus.png",
+              "updatePeriodMillis": 1800000,
+              "widgetCategory": "home_screen"
+            },
+            {
+              "name": "Progress",
+              "label": "CanDo · Progress",
+              "description": "Tasks done, focus time, streak and a 7-day chart",
+              "minWidth": "250dp",
+              "minHeight": "180dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 3,
+              "maxResizeWidth": "520dp",
+              "maxResizeHeight": "520dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-preview-progress.png",
+              "updatePeriodMillis": 1800000,
+              "widgetCategory": "home_screen"
+            },
+            {
+              "name": "Habits",
+              "label": "CanDo · Habits",
+              "description": "Today's habits — tap one to check it in",
+              "minWidth": "250dp",
+              "minHeight": "150dp",
+              "targetCellWidth": 4,
+              "targetCellHeight": 2,
+              "maxResizeWidth": "520dp",
+              "maxResizeHeight": "520dp",
+              "resizeMode": "horizontal|vertical",
+              "previewImage": "./assets/widget-preview-habits.png",
               "updatePeriodMillis": 1800000,
               "widgetCategory": "home_screen"
             }

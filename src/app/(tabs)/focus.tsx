@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { format, startOfDay } from 'date-fns';
 import * as Haptics from 'expo-haptics';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -46,6 +47,18 @@ export default function FocusScreen() {
   const [picking, setPicking] = useState(false);
   const [mixer, setMixer] = useState(false);
   const ambientPlaying = useAmbientStore((s) => s.playing);
+
+  // cando://focus?start=pomodoro|stopwatch (home-screen widget, app-icon shortcut) starts a timer right away.
+  const { start: startParam } = useLocalSearchParams<{ start?: string }>();
+  useEffect(() => {
+    if (startParam !== 'pomodoro' && startParam !== 'stopwatch') return;
+    const store = useFocusStore.getState();
+    if (store.status === 'idle') {
+      store.setMode(startParam);
+      useFocusStore.getState().start();
+    }
+    router.setParams({ start: undefined });
+  }, [startParam]);
 
   useEffect(() => {
     if (focus.status !== 'running') return;

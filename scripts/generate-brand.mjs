@@ -47,6 +47,7 @@ files['shortcut-add.svg'] = glyph('<path d="M256 176 V336 M176 256 H336"/>');
 files['shortcut-today.svg'] = glyph(
   '<rect x="166" y="178" width="180" height="168" rx="26"/><path d="M166 230 H346 M212 154 V196 M300 154 V196"/><path d="M216 284 L246 312 L298 260"/>',
 );
+files['shortcut-focus.svg'] = glyph('<circle cx="256" cy="272" r="96"/><path d="M256 272 V218 M226 150 H286"/>');
 files['shortcut-kova.svg'] = svg(
   `<path fill="${INK}" d="M250 156 C258 222 282 246 348 254 C282 262 258 286 250 352 C242 286 218 262 152 254 C218 246 242 222 250 156 Z"/><path fill="${INK}" fill-opacity="0.7" d="M330 150 C333 172 341 180 363 183 C341 186 333 194 330 216 C327 194 319 186 297 183 C319 180 327 172 330 150 Z"/>`,
 );
@@ -60,6 +61,38 @@ files['widget-preview.svg'] = `<svg xmlns="http://www.w3.org/2000/svg" width="52
   <text x="28" y="88" font-family="sans-serif" font-size="18" fill="#64748B">3 to do</text>
   <circle cx="462" cy="62" r="30" fill="${INK}"/><path d="M462 48 V76 M448 62 H476" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
   ${row(116, 260, '#E5484D')}${row(184, 200, '#F59E0B')}${row(252, 300, '#3B82F6')}
+</svg>
+`;
+
+// Previews for the Focus, Progress and Habits widgets.
+const pill = (x, y, w, h, fill, label, color) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="18" fill="${fill}"/><text x="${x + w / 2}" y="${y + h / 2 + 8}" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="${color}">${label}</text>`;
+files['widget-preview-focus.svg'] = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="260" viewBox="0 0 520 260">
+  <rect width="520" height="260" rx="36" fill="${PAPER}"/>
+  <text x="28" y="58" font-family="sans-serif" font-size="30" font-weight="700" fill="#1E2B38">Focus</text>
+  <text x="28" y="88" font-family="sans-serif" font-size="18" fill="#64748B">1h 15m today · 3 pomodoros</text>
+  ${pill(28, 120, 222, 110, INK, 'Pomodoro', '#FFFFFF')}${pill(270, 120, 222, 110, '#FFFFFF', 'Stopwatch', '#1E2B38')}
+</svg>
+`;
+const bars = [3, 5, 2, 6, 4, 7, 5]
+  .map((v, i) => `<rect x="${44 + i * 66}" y="${330 - v * 18}" width="28" height="${v * 18}" rx="8" fill="${i === 6 ? INK : '#94A3B8'}"/>`)
+  .join('');
+files['widget-preview-progress.svg'] = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="360" viewBox="0 0 520 360">
+  <rect width="520" height="360" rx="36" fill="${PAPER}"/>
+  <text x="28" y="58" font-family="sans-serif" font-size="30" font-weight="700" fill="#1E2B38">Progress</text>
+  <rect x="28" y="78" width="464" height="10" rx="5" fill="#E2E8F0"/><rect x="28" y="78" width="300" height="10" rx="5" fill="#1F9D6B"/>
+  <text x="90" y="140" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="700" fill="#1E2B38">5/8</text>
+  <text x="260" y="140" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="700" fill="#1E2B38">1h 15m</text>
+  <text x="430" y="140" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="700" fill="#1E2B38">12</text>
+  ${bars}
+</svg>
+`;
+const habitRow = (y, name, done) =>
+  `<rect x="28" y="${y}" width="464" height="54" rx="14" fill="#FFFFFF"/><circle cx="58" cy="${y + 27}" r="13" fill="${done ? INK : '#FFFFFF'}" stroke="${INK}" stroke-width="4"/><text x="86" y="${y + 35}" font-family="sans-serif" font-size="20" fill="#1E2B38">${name}</text>`;
+files['widget-preview-habits.svg'] = `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="300" viewBox="0 0 520 300">
+  <rect width="520" height="300" rx="36" fill="${PAPER}"/>
+  <text x="28" y="58" font-family="sans-serif" font-size="30" font-weight="700" fill="#1E2B38">Habits</text>
+  ${habitRow(86, 'Read 20 pages', true)}${habitRow(150, 'Drink water', false)}${habitRow(214, 'Stretch', false)}
 </svg>
 `;
 

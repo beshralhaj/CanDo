@@ -23,10 +23,16 @@ const jobs = [
   ['shortcut-add.svg', 'shortcuts/add.png', 432],
   ['shortcut-today.svg', 'shortcuts/today.png', 432],
   ['shortcut-kova.svg', 'shortcuts/kova.png', 432],
+  ['shortcut-focus.svg', 'shortcuts/focus.png', 432],
 ];
 
 /** Non-square exports: [source svg, output png, width, height]. */
-const wide = [['widget-preview.svg', 'widget-preview.png', 520, 360]];
+const wide = [
+  ['widget-preview.svg', 'widget-preview.png', 520, 360],
+  ['widget-preview-focus.svg', 'widget-preview-focus.png', 520, 260],
+  ['widget-preview-progress.svg', 'widget-preview-progress.png', 520, 360],
+  ['widget-preview-habits.svg', 'widget-preview-habits.png', 520, 300],
+];
 
 await mkdir(path.join(root, 'assets', 'shortcuts'), { recursive: true });
 for (const [src, dest, size] of jobs) {

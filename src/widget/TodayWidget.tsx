@@ -1,5 +1,7 @@
 import { FlexWidget, TextWidget, type ColorProp } from 'react-native-android-widget';
 
+import { DARK, LIGHT } from './palette';
+
 /**
  * Android home-screen widget ("CanDo · Today"). Rendered by react-native-android-widget into
  * native RemoteViews — only its widget primitives may be used here, never regular RN views.
@@ -13,18 +15,6 @@ export interface WidgetTask {
   priority: number;
 }
 
-interface Palette {
-  bg: ColorProp;
-  card: ColorProp;
-  text: ColorProp;
-  muted: ColorProp;
-  accent: ColorProp;
-  danger: ColorProp;
-  accentText: ColorProp;
-}
-
-const LIGHT: Palette = { bg: '#F8FAFC', card: '#FFFFFF', text: '#1E2B38', muted: '#64748B', accent: '#2C3E50', danger: '#D64545', accentText: '#FFFFFF' };
-const DARK: Palette = { bg: '#0E1621', card: '#16202D', text: '#F1F5F9', muted: '#94A3B8', accent: '#A9BCD6', danger: '#FF6B6E', accentText: '#0E1621' };
 const PRIORITY: ColorProp[] = ['#94A3B8', '#3B82F6', '#F59E0B', '#E5484D'];
 
 export function TodayWidget({ tasks, total, dark = false }: { tasks: WidgetTask[]; total: number; dark?: boolean }) {

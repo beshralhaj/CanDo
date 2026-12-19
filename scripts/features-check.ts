@@ -37,6 +37,7 @@ import { getTotalXp, levelFor } from '../src/features/stats/xp';
 import { addComment, addTagToTask, deleteTag, getTagDetail, getTagDetails, saveTag } from '../src/features/tasks/taskDetailsRepository';
 import { completeTask, createTaskFromText, getSubtasks, getTask, getTasksForList, queryTaskItems, uncompleteTask, updateTask } from '../src/features/tasks/taskRepository';
 
+import { loadFocusData, loadHabitsData, loadProgressData, loadWidgetTasks } from '../src/widget/widgetData';
 import { NodeDb } from './node-db';
 
 const ICS = [
@@ -461,6 +462,19 @@ async function main() {
   console.log('✓ Kova complete / update actions');
 
   console.log('✓ tags with notes: create, count, clash check, rename, delete keeps tasks');
+
+  // Widget data (rendered natively in the APK; the loaders are plain SQL).
+  const progress = await loadProgressData(db);
+  assert.equal(progress.week.length, 7);
+  assert.ok(progress.week[6].count >= 1, 'today counts tasks completed today');
+  assert.equal(progress.doneToday, progress.week[6].count);
+  assert.ok(progress.totalToday >= progress.doneToday);
+  const focusData = await loadFocusData(db);
+  assert.ok(focusData.focusMin >= 0 && focusData.pomodoros >= 0);
+  const habitsData = await loadHabitsData(db);
+  assert.ok(habitsData.habits.every((h) => typeof h.done === 'boolean' && h.color.startsWith('#')));
+  assert.ok((await loadWidgetTasks(db)).tasks.length <= 5);
+  console.log('✓ widget data: progress (7-day chart), focus, habits, today', { week: progress.week.map((d) => d.count).join(' ') });
 
   console.log('\nAll feature checks passed.');
 }

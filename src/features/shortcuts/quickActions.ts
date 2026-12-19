@@ -20,6 +20,12 @@ const ITEMS: QuickActions.Action[] = [
     params: { href: '/' },
   },
   {
+    id: 'focus',
+    title: 'Start focus',
+    icon: Platform.OS === 'ios' ? 'symbol:timer' : 'shortcut_focus',
+    params: { href: '/focus?start=pomodoro' },
+  },
+  {
     id: 'kova',
     title: 'Ask Kova',
     icon: Platform.OS === 'ios' ? 'symbol:sparkles' : 'shortcut_kova',
