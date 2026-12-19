@@ -50,7 +50,7 @@ export function Sheet({ visible, title, onClose, children, scroll = false }: She
 const styles = StyleSheet.create({
   flex: { flex: 1, justifyContent: 'flex-end' },
   backdrop: StyleSheet.absoluteFill,
-  sheet: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingTop: spacing.sm, maxHeight: '88%' },
+  sheet: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingTop: spacing.sm, maxHeight: '88%', width: '100%', maxWidth: 620, alignSelf: 'center' },
   grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginBottom: spacing.sm },
   title: { paddingHorizontal: spacing.xl, paddingBottom: spacing.md },
   scroll: { flexGrow: 0 },

@@ -2,7 +2,8 @@ import * as Notifications from 'expo-notifications';
 import { router, type Href } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect } from 'react';
-import { AppState } from 'react-native';
+import * as ScreenOrientation from 'expo-screen-orientation';
+import { AppState, Dimensions } from 'react-native';
 
 import { registerBackgroundTasks } from '@/background/tasks';
 import { useAiKeysStore } from '@/features/ai/keyStore';
@@ -20,6 +21,7 @@ import { rescheduleNotifications } from '@/features/reminders/scheduler';
 import { useLockStore } from '@/features/security/appLock';
 import { evaluateAchievements } from '@/features/stats/xp';
 import { invalidateData, useDataStore } from '@/stores/dataStore';
+import { TABLET_MIN_SIDE } from '@/hooks/useLayout';
 import { refreshWidgets } from '@/widget';
 
 /**
@@ -29,6 +31,14 @@ import { refreshWidgets } from '@/widget';
  */
 export function AppServices() {
   const db = useSQLiteContext();
+
+  // Phones stay in portrait; tablets and iPads rotate freely (app.json allows every orientation).
+  useEffect(() => {
+    const { width, height } = Dimensions.get('screen');
+    if (Math.min(width, height) < TABLET_MIN_SIDE) {
+      ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => undefined);
+    }
+  }, []);
 
   // One-time startup work.
   useEffect(() => {

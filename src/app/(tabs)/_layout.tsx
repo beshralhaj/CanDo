@@ -6,6 +6,7 @@ import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { HeaderActions } from '@/components/ui/HeaderActions';
+import { useLayout } from '@/hooks/useLayout';
 import { KovaGlyph } from '@/features/ai/KovaAvatar';
 import { setupQuickActions } from '@/features/shortcuts/quickActions';
 import { useTheme } from '@/theme/useTheme';
@@ -20,6 +21,8 @@ export default function TabsLayout() {
   }, []);
   const c = theme.colors;
   const insets = useSafeAreaInsets();
+  // Tablets / iPads: the tab bar becomes a side rail and content is centred at a readable width.
+  const layout = useLayout(RAIL_WIDTH);
   return (
     <Tabs
       screenOptions={{
@@ -29,18 +32,30 @@ export default function TabsLayout() {
         headerTitleStyle: { fontWeight: '800', fontSize: 20, letterSpacing: -0.3 },
         headerTitleAlign: 'left',
         headerRight: () => <HeaderActions />,
-        sceneStyle: { backgroundColor: c.background },
+        sceneStyle: { backgroundColor: c.background, paddingHorizontal: layout.gutter },
+        tabBarPosition: layout.rail ? 'left' : 'bottom',
+        tabBarVariant: layout.rail ? 'material' : 'uikit',
+        tabBarLabelPosition: layout.rail ? 'below-icon' : undefined,
         tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.textFaint,
         tabBarLabelStyle: styles.label,
-        tabBarStyle: {
-          backgroundColor: c.tabBar,
-          borderTopColor: c.border,
-          borderTopWidth: StyleSheet.hairlineWidth,
-          height: 60 + insets.bottom,
-          paddingTop: 6,
-          elevation: 0,
-        },
+        tabBarStyle: layout.rail
+          ? {
+              backgroundColor: c.tabBar,
+              borderRightColor: c.border,
+              borderRightWidth: StyleSheet.hairlineWidth,
+              width: RAIL_WIDTH,
+              paddingTop: insets.top + 8,
+              elevation: 0,
+            }
+          : {
+              backgroundColor: c.tabBar,
+              borderTopColor: c.border,
+              borderTopWidth: StyleSheet.hairlineWidth,
+              height: 60 + insets.bottom,
+              paddingTop: 6,
+              elevation: 0,
+            },
       }}
     >
       <Tabs.Screen
@@ -81,6 +96,8 @@ export default function TabsLayout() {
     </Tabs>
   );
 }
+
+const RAIL_WIDTH = 88;
 
 const styles = StyleSheet.create({
   label: { fontSize: 11, fontWeight: '600', marginBottom: 2 },

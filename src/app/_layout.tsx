@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppServices } from '@/components/AppServices';
+import { useLayout } from '@/hooks/useLayout';
 import { LockOverlay } from '@/components/LockOverlay';
 import { Logo } from '@/components/Logo';
 import { UndoToast } from '@/components/UndoToast';
@@ -40,6 +41,7 @@ function RootNavigator() {
   const c = theme.colors;
   // Edge-to-edge: keep screen content clear of the Android 3-button navigation bar.
   const bottom = useSafeAreaInsets().bottom;
+  const { gutter } = useLayout();
   const navTheme = useMemo(() => {
     const base = theme.dark ? DarkTheme : DefaultTheme;
     return {
@@ -60,7 +62,7 @@ function RootNavigator() {
               headerTintColor: c.text,
               headerTitleStyle: { fontWeight: '700', fontSize: 17 },
               headerBackButtonDisplayMode: 'minimal',
-              contentStyle: { backgroundColor: c.background, paddingBottom: bottom },
+              contentStyle: { backgroundColor: c.background, paddingBottom: bottom, paddingHorizontal: gutter },
             }}
           >
             <Stack.Screen name="(tabs)" options={{ headerShown: false, contentStyle: { backgroundColor: c.background } }} />
