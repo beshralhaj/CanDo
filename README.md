@@ -21,9 +21,15 @@ CanDo is an open-source, offline-first Android productivity app built with React
 |---|---|
 | **Today** | Progress ring, overdue + today's tasks, one-tap habit check-ins, pinned countdowns, focus minutes |
 | **Tasks** | Smart lists plus your own **custom smart lists** (rules for status, priority, lists, tags, due date, sort), folders & lists, each list as **List / Board (drag-and-drop Kanban) / Timeline (Gantt)**, Eisenhower Matrix, Countdowns, Stats, Templates |
-| **Calendar** | Agenda · Day · Week · Month · Gantt, `.ics` subscriptions, completed-tasks calendar |
+| **Calendar** | Agenda · Day · Week · Month · Timeline (Gantt), Google Calendar and `.ics` subscriptions, completed-tasks calendar |
 | **Focus** | Pomodoro & stopwatch linked to tasks, ambient sound mixer |
 | **Kova** | AI chat with your task context, one-tap Action Cards, project breakdown, auto-scheduling |
+
+Tags can carry notes (e.g. *studying*, *extracurriculars*) and open their own page. Home-screen widgets: Today, Focus timer, Progress (7-day chart) and Habits. On tablets the tabs move to a side rail and the app rotates.
+
+**Bring your data:** Settings → Import reads exports from **Todoist, TickTick and Notion** (CSV or the zip they give you) and Markdown checklists. **Share → CanDo** from Gmail, Chrome or any app turns the shared text or link into a task.
+
+**Sync (optional):** Settings → Google signs in with your Google account to show Google Calendar events and sync across your phones and tablets through a hidden CanDo folder in *your own* Google Drive. There is no CanDo server.
 
 Tasks also get a custom repeat editor (every N days/weeks/months/years, weekdays, end date or count), voice notes, and manual drag ordering. Calendar adds 3-Day, Multi-Week and Year views. Settings → Backup exports JSON or the raw `.db` file.
 
@@ -35,7 +41,7 @@ Search, Habits and Settings are always in the header; the **+** button (quick ad
 2. Open the file. If Android asks, allow your browser or file manager to **install unknown apps**.
 3. Tap **Install**. Updates to the app's code arrive automatically over the air; new releases with native changes come as a new APK you install over the old one (your data stays).
 
-Requires Android 7.0 or newer. CanDo has no ads, no accounts and no tracking; all your data stays on the phone.
+Requires Android 7.0 or newer. CanDo has no ads, no CanDo accounts and no tracking; your data stays on the phone unless you turn on Google sync, which stores it only in your own Google Drive.
 
 ## Run it in Expo Go
 
@@ -79,6 +85,17 @@ adb shell am start -a android.intent.action.VIEW -d "cando://add?text=Call%20Sam
 Keys are stored only in the device keystore via `expo-secure-store`: never in SQLite, backups or logs, and never displayed in full. Kova sends requests straight from your phone to the provider. Choose what it can see (tasks, lists, habits) with the *Share* toggles. Without a key, or when offline, anything you type on the Kova tab is parsed locally and offered as a task.
 
 Anthropic requests use the Messages API with `anthropic-version: 2026-10-21` and send no `temperature` / `top_p` / `top_k`.
+
+## Set up Google sign-in (for builders)
+
+Google Calendar and sync need an OAuth client that matches the app's signing key. Do this once per build setup:
+
+1. In [Google Cloud Console](https://console.cloud.google.com/), create a project and enable the **Google Calendar API** and **Google Drive API**.
+2. Configure the OAuth consent screen (External) with the scopes `calendar.readonly` and `drive.appdata`. While the app is in Testing, add the accounts that will sign in as test users.
+3. Create an **Android** OAuth client: package `app.cando.mobile`, SHA-1 from `npx eas-cli@latest credentials -p android`.
+4. Create a **Web application** OAuth client and put its client ID in `app.json` → `expo.extra.googleWebClientId`, then build again.
+
+Without it, Settings → Google shows these steps instead of a sign-in button; everything else works.
 
 ## Build an installable APK
 
