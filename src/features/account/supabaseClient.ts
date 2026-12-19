@@ -76,7 +76,8 @@ export function createSupabaseClient({ url, anonKey, store, fetchFn = fetch }: S
 
   const call = async (path: string, init: { method?: string; body?: unknown; token?: string; prefer?: string } = {}): Promise<Response> => {
     const headers: Record<string, string> = { apikey: anonKey, 'Content-Type': 'application/json' };
-    headers.Authorization = `Bearer ${init.token ?? anonKey}`;
+    // New sb_publishable_ keys aren't JWTs: they go only in `apikey`, and Authorization carries the user's token.
+    if (init.token) headers.Authorization = `Bearer ${init.token}`;
     if (init.prefer) headers.Prefer = init.prefer;
     let res: Response;
     try {

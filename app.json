@@ -3,7 +3,7 @@
     "name": "CanDo",
     "slug": "cando",
     "scheme": "cando",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -221,7 +221,9 @@
     "extra": {
       "eas": {
         "projectId": "4326d3b5-6893-4cfa-adda-b5625bf984a2"
-      }
+      },
+      "supabaseUrl": "https://fdzkbspeexadwjxwdrys.supabase.co",
+      "supabaseAnonKey": "sb_publishable_MucvutL10IIpKowj8Sav9w_k-WxbeDY"
     },
     "owner": "beshr.08"
   }

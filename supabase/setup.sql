@@ -18,6 +18,11 @@ create table if not exists public.sync_files (
   primary key (user_id, device_id)
 );
 
+-- Signed-in users may use the tables (newer Supabase projects don't grant this automatically);
+-- row-level security below still limits each user to their own rows. Signed-out visitors get nothing.
+grant select, insert, update, delete on public.sync_keys, public.sync_files to authenticated;
+revoke all on public.sync_keys, public.sync_files from anon;
+
 -- Row-level security: every user sees and changes only their own rows.
 alter table public.sync_keys enable row level security;
 alter table public.sync_files enable row level security;
