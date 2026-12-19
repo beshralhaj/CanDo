@@ -42,7 +42,8 @@ export default function SettingsScreen() {
       <SectionHeader title="Privacy & data" />
       <Card>
         <ListItem title="App lock" subtitle={lock.enabled ? 'On' : 'Off'} icon="lock-closed-outline" tint={c.warning} chevron onPress={() => router.push('/settings/security')} />
-        <ListItem title="Backup & restore" subtitle="Export or import a JSON backup" icon="cloud-download-outline" tint={c.danger} chevron last onPress={() => router.push('/settings/backup')} />
+        <ListItem title="Backup & restore" subtitle="Export or import a JSON backup" icon="cloud-download-outline" tint={c.danger} chevron onPress={() => router.push('/settings/backup')} />
+        <ListItem title="Import from other apps" subtitle="Todoist, TickTick, Notion, Markdown" icon="swap-horizontal-outline" tint={c.info} chevron last onPress={() => router.push('/settings/import')} />
       </Card>
 
       <SectionHeader title="More" />

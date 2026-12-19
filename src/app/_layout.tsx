@@ -84,6 +84,7 @@ function RootNavigator() {
             <Stack.Screen name="settings/calendars" options={{ title: 'Calendar subscriptions' }} />
             <Stack.Screen name="settings/security" options={{ title: 'App lock' }} />
             <Stack.Screen name="settings/backup" options={{ title: 'Backup & restore' }} />
+            <Stack.Screen name="settings/import" options={{ title: 'Import from other apps' }} />
             <Stack.Screen name="settings/general" options={{ title: 'Preferences' }} />
             <Stack.Screen name="add" options={{ title: 'Quick add', presentation: 'modal' }} />
             <Stack.Screen name="list-form" options={{ title: 'List', presentation: 'modal' }} />

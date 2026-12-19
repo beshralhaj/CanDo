@@ -38,6 +38,8 @@ import { addComment, addTagToTask, deleteTag, getTagDetail, getTagDetails, saveT
 import { completeTask, createTaskFromText, getSubtasks, getTask, getTasksForList, queryTaskItems, uncompleteTask, updateTask } from '../src/features/tasks/taskRepository';
 
 import { loadFocusData, loadHabitsData, loadProgressData, loadWidgetTasks } from '../src/widget/widgetData';
+import { applyImport } from '../src/features/import/applyImport';
+import { countImported, parseExportFile, readExport } from '../src/features/import/importers';
 import { NodeDb } from './node-db';
 
 const ICS = [
@@ -475,6 +477,91 @@ async function main() {
   assert.ok(habitsData.habits.every((h) => typeof h.done === 'boolean' && h.color.startsWith('#')));
   assert.ok((await loadWidgetTasks(db)).tasks.length <= 5);
   console.log('✓ widget data: progress (7-day chart), focus, habits, today', { week: progress.week.map((d) => d.count).join(' ') });
+
+  // Importers: Todoist CSV, TickTick backup, Notion database CSV, Markdown checklist.
+  const importRef = new Date(2026, 11, 18, 9, 0);
+  const todoist = parseExportFile(
+    'Exam prep.csv',
+    'TYPE,CONTENT,DESCRIPTION,PRIORITY,INDENT,AUTHOR,RESPONSIBLE,DATE,DATE_LANG,TIMEZONE\n' +
+      'section,Maths,,,,,,,,\n' +
+      'task,"Revise algebra @school",Chapters 1-3,1,1,,,2026-12-20,en,\n' +
+      'task,Do past paper,,4,2,,,every friday,en,\n' +
+      'note,"Bring calculator, ruler",,,,,,,,\n' +
+      'task,Book tutor,,2,1,,,,,\n',
+    importRef,
+  );
+  assert.equal(todoist?.source, 'todoist');
+  assert.equal(todoist?.tasks.length, 2, 'indent 2 nests under the previous task');
+  const algebra = todoist?.tasks[0];
+  assert.equal(algebra?.title, 'Revise algebra');
+  assert.deepEqual(algebra?.tags, ['school', 'Maths'], 'labels and section become tags');
+  assert.equal(algebra?.priority, 3, 'Todoist p1 → high');
+  assert.equal(algebra?.list, 'Exam prep');
+  assert.equal(algebra?.children[0].title, 'Do past paper');
+  assert.ok(algebra?.children[0].rrule, 'recurring date keeps a repeat rule');
+  assert.match(algebra?.children[0].notes ?? '', /calculator/, 'note rows attach to the previous task');
+
+  const ticktick = parseExportFile(
+    'TickTick-backup.csv',
+    '"Date: 2026-12-18+0000"\n"Version: 7.1"\n"Status: \n0 Normal\n1 Completed\n2 Archived"\n' +
+      '"Folder Name","List Name","Title","Kind","Tags","Content","Is Check list","Start Date","Due Date","Reminder","Repeat","Priority","Status","Created Time","Completed Time","Order","Timezone","Is All Day","Is Floating","Column Name","Column Order","View Mode","taskId","parentId"\n' +
+      '"School","Homework","Essay","TEXT","english, writing","Draft first","N","","2026-12-21T17:00:00+0000","","","5","0","2026-12-01T10:00:00+0000","","1","UTC","false","false","","","list","101",""\n' +
+      '"School","Homework","Outline","TEXT","","","N","","","","","1","2","2026-12-01T10:00:00+0000","2026-12-02T10:00:00+0000","2","UTC","","false","","","list","102","101"\n' +
+      '"","Inbox","Groceries","CHECKLIST","","▫Milk\n▪Bread","Y","","2026-12-19T00:00:00+0000","","RRULE:FREQ=WEEKLY;INTERVAL=1","0","0","2026-12-01T10:00:00+0000","","3","UTC","true","false","","","list","103",""\n',
+  );
+  assert.equal(ticktick?.source, 'ticktick');
+  assert.equal(ticktick?.tasks.length, 2, 'subtask nested under its parent');
+  const essay = ticktick?.tasks.find((t) => t.title === 'Essay');
+  assert.equal(essay?.priority, 3, 'TickTick 5 → high');
+  assert.equal(essay?.folder, 'School');
+  assert.deepEqual(essay?.tags, ['english', 'writing']);
+  assert.equal(essay?.dueAt, Date.parse('2026-12-21T17:00:00Z'));
+  assert.equal(essay?.children[0].done, true, 'archived counts as done');
+  const groceries = ticktick?.tasks.find((t) => t.title === 'Groceries');
+  assert.deepEqual(groceries?.checklist, ['Milk', 'Bread']);
+  assert.equal(groceries?.rrule, 'FREQ=WEEKLY;INTERVAL=1');
+  assert.equal(groceries?.isAllDay, true);
+
+  const notion = parseExportFile(
+    'Tasks 0123456789abcdef0123456789abcdef_all.csv',
+    '\uFEFFName,Status,Due,Priority,Tags,Notes\nRead chapter 5,Done,"December 22, 2026",Low,"reading, school",\nPlan club meeting,Not started,"December 23, 2026 4:30 PM",High,clubs,Ask Sam\n',
+    importRef,
+  );
+  assert.equal(notion?.source, 'notion');
+  assert.equal(notion?.tasks[0].list, 'Tasks', 'Notion id suffix stripped from the list name');
+  assert.equal(notion?.tasks[0].done, true);
+  assert.equal(notion?.tasks[1].dueAt, new Date(2026, 11, 23, 16, 30).getTime());
+  assert.equal(notion?.tasks[1].priority, 3);
+  assert.equal(notion?.tasks[1].notes, 'Ask Sam');
+
+  const md = parseExportFile('Weekend.md', '# Chores\n- [ ] Clean room tomorrow\n  - [ ] Vacuum\n- [x] Laundry\nJust text\n', importRef);
+  assert.equal(md?.source, 'markdown');
+  assert.equal(md?.tasks.length, 2);
+  assert.equal(md?.tasks[0].children[0].title, 'Vacuum');
+  assert.deepEqual(md?.tasks[0].tags, ['Chores']);
+  assert.ok(md?.tasks[0].dueAt !== null, 'natural-language dates in checklist items');
+
+  const all = readExport([
+    { name: 'export/Exam prep.csv', text: 'TYPE,CONTENT,PRIORITY,INDENT,DATE\ntask,Imported A,1,1,\n' },
+    { name: '__MACOSX/._junk.csv', text: 'x' },
+    { name: 'export/image.png', text: '' },
+  ]);
+  assert.equal(all.files, 1);
+  const imported = await applyImport(db, [...(ticktick?.tasks ?? []), ...(notion?.tasks ?? [])], { includeCompleted: false });
+  assert.equal(imported.tasks, countImported([...(ticktick?.tasks ?? []), ...(notion?.tasks ?? [])].filter((t) => !t.done)) - 1, 'done subtasks skipped too');
+  assert.ok(imported.lists >= 2, 'lists created by name');
+  const essayRow = await db.getFirstAsync<{ id: string; list_id: string }>("SELECT id, list_id FROM tasks WHERE title = 'Essay'");
+  assert.ok(essayRow);
+  const homework = await db.getFirstAsync<{ name: string; folder: string | null }>(
+    'SELECT l.name, f.name AS folder FROM lists l LEFT JOIN folders f ON f.id = l.folder_id WHERE l.id = ?',
+    essayRow.list_id,
+  );
+  assert.deepEqual({ ...homework }, { name: 'Homework', folder: 'School' }, 'TickTick folder → CanDo folder');
+  const withDone = await applyImport(db, notion?.tasks ?? [], { includeCompleted: true });
+  assert.equal(withDone.tasks, 2);
+  assert.equal(withDone.lists, 0, 'existing list reused');
+  raw.exec('PRAGMA foreign_key_check');
+  console.log('✓ import: Todoist CSV, TickTick backup, Notion CSV, Markdown, zip entries, lists/folders created');
 
   console.log('\nAll feature checks passed.');
 }
