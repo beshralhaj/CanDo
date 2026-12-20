@@ -3,13 +3,19 @@
     "name": "CanDo",
     "slug": "cando",
     "scheme": "cando",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.cando.mobile"
+      "bundleIdentifier": "app.cando.mobile",
+      "infoPlist": {
+        "NSLocationAlwaysUsageDescription": "Allow CanDo to remind you about tasks when you arrive at or leave a place, even when the app is closed.",
+        "NSLocationTemporaryUsageDescriptionDictionary": {
+          "ExpoLocationFullAccuracy": "CanDo uses your precise location so place reminders fire at the right spot."
+        }
+      }
     },
     "android": {
       "package": "app.cando.mobile",
@@ -28,10 +34,7 @@
               "scheme": "cando"
             }
           ],
-          "category": [
-            "BROWSABLE",
-            "DEFAULT"
-          ]
+          "category": ["BROWSABLE", "DEFAULT"]
         }
       ],
       "softwareKeyboardLayoutMode": "resize"

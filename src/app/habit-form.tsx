@@ -15,7 +15,24 @@ import { alpha } from '@/theme/color';
 import { radius, spacing, SWATCHES, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
-const ICONS = ['leaf-outline', 'water-outline', 'barbell-outline', 'walk-outline', 'book-outline', 'bed-outline', 'nutrition-outline', 'heart-outline', 'musical-notes-outline', 'code-slash-outline', 'language-outline', 'cash-outline', 'happy-outline', 'flower-outline', 'bicycle-outline', 'cafe-outline'] as const;
+const ICONS = [
+  'leaf-outline',
+  'water-outline',
+  'barbell-outline',
+  'walk-outline',
+  'book-outline',
+  'bed-outline',
+  'nutrition-outline',
+  'heart-outline',
+  'musical-notes-outline',
+  'code-slash-outline',
+  'language-outline',
+  'cash-outline',
+  'happy-outline',
+  'flower-outline',
+  'bicycle-outline',
+  'cafe-outline',
+] as const;
 const DAYS: { key: Weekday; label: string }[] = [
   { key: 'MO', label: 'M' },
   { key: 'TU', label: 'T' },
@@ -77,7 +94,13 @@ function HabitForm({ existing }: { existing: HabitSummary | null }) {
         <Text style={[typography.overline, { color: c.textMuted }]}>Icon</Text>
         <View style={styles.wrap}>
           {ICONS.map((i) => (
-            <Pressable key={i} onPress={() => setIcon(i)} style={[styles.iconCell, { backgroundColor: icon === i ? alpha(color, 0.18) : c.fill, borderColor: icon === i ? color : 'transparent' }]} accessibilityLabel={i.replace('-outline', '')} accessibilityState={{ selected: icon === i }}>
+            <Pressable
+              key={i}
+              onPress={() => setIcon(i)}
+              style={[styles.iconCell, { backgroundColor: icon === i ? alpha(color, 0.18) : c.fill, borderColor: icon === i ? color : 'transparent' }]}
+              accessibilityLabel={i.replace('-outline', '')}
+              accessibilityState={{ selected: icon === i }}
+            >
               <Ionicons name={i} size={22} color={icon === i ? color : c.textMuted} />
             </Pressable>
           ))}
@@ -86,14 +109,24 @@ function HabitForm({ existing }: { existing: HabitSummary | null }) {
         <Text style={[typography.overline, { color: c.textMuted }]}>Colour</Text>
         <View style={styles.wrap}>
           {SWATCHES.map((s) => (
-            <Pressable key={s} onPress={() => setColor(s)} style={[styles.swatch, { backgroundColor: s, borderColor: color === s ? c.text : 'transparent' }]} accessibilityLabel={`Colour ${s}`} accessibilityState={{ selected: color === s }} />
+            <Pressable
+              key={s}
+              onPress={() => setColor(s)}
+              style={[styles.swatch, { backgroundColor: s, borderColor: color === s ? c.text : 'transparent' }]}
+              accessibilityLabel={`Colour ${s}`}
+              accessibilityState={{ selected: color === s }}
+            />
           ))}
         </View>
 
         <Text style={[typography.overline, { color: c.textMuted }]}>Repeat</Text>
         <View style={styles.wrap}>
           <Chip label="Every day" selected={days.length === 0 || days.length === 7} onPress={() => setDays([])} />
-          <Chip label="Weekdays" selected={days.length === 5 && !days.includes('SA') && !days.includes('SU')} onPress={() => setDays(['MO', 'TU', 'WE', 'TH', 'FR'])} />
+          <Chip
+            label="Weekdays"
+            selected={days.length === 5 && !days.includes('SA') && !days.includes('SU')}
+            onPress={() => setDays(['MO', 'TU', 'WE', 'TH', 'FR'])}
+          />
         </View>
         <View style={styles.days}>
           {DAYS.map((d) => {
@@ -107,7 +140,7 @@ function HabitForm({ existing }: { existing: HabitSummary | null }) {
                 accessibilityState={{ checked: on }}
                 accessibilityLabel={d.key}
               >
-                <Text style={[typography.bodyStrong, { color: on ? '#FFFFFF' : c.textMuted }]}>{d.label}</Text>
+                <Text style={[typography.bodyStrong, { color: on ? c.onColor : c.textMuted }]}>{d.label}</Text>
               </Pressable>
             );
           })}
@@ -115,11 +148,19 @@ function HabitForm({ existing }: { existing: HabitSummary | null }) {
 
         <Text style={[typography.overline, { color: c.textMuted }]}>Daily goal</Text>
         <View style={styles.goalRow}>
-          <Pressable onPress={() => setGoal((g) => Math.max(1, g - 1))} style={[styles.stepper, { backgroundColor: c.fill }]} accessibilityLabel="Decrease goal">
+          <Pressable
+            onPress={() => setGoal((g) => Math.max(1, g - 1))}
+            style={[styles.stepper, { backgroundColor: c.fill }]}
+            accessibilityLabel="Decrease goal"
+          >
             <Ionicons name="remove" size={20} color={c.text} />
           </Pressable>
           <Text style={[typography.title, styles.goal, { color: c.text }]}>{goal}</Text>
-          <Pressable onPress={() => setGoal((g) => Math.min(50, g + 1))} style={[styles.stepper, { backgroundColor: c.fill }]} accessibilityLabel="Increase goal">
+          <Pressable
+            onPress={() => setGoal((g) => Math.min(50, g + 1))}
+            style={[styles.stepper, { backgroundColor: c.fill }]}
+            accessibilityLabel="Increase goal"
+          >
             <Ionicons name="add" size={20} color={c.text} />
           </Pressable>
           <View style={styles.flex}>

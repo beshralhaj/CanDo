@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { formatDue, formatDuration } from '@/features/tasks/format';
 import type { TaskListItem } from '@/features/tasks/types';
-import { fontSize, radius, spacing } from '@/theme/tokens';
+import { borderWidth, fontSize, radius, size, spacing } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 import { Checkbox } from './Checkbox';
@@ -24,13 +24,7 @@ function TaskRowComponent({ task, showList = false, trashed = false, onToggle, o
   const done = task.status === 1;
   const due = formatDue(task.dueAt, task.isAllDay);
   const duration = formatDuration(task.durationMin);
-  const dueColor = done
-    ? theme.colors.textFaint
-    : due?.overdue
-      ? theme.colors.danger
-      : due?.isToday
-        ? theme.colors.success
-        : theme.colors.textMuted;
+  const dueColor = done ? theme.colors.textFaint : due?.overdue ? theme.colors.danger : due?.isToday ? theme.colors.success : theme.colors.textMuted;
 
   const meta: ReactNode[] = [];
   if (showList) {
@@ -40,9 +34,19 @@ function TaskRowComponent({ task, showList = false, trashed = false, onToggle, o
       </Text>,
     );
   }
-  if (due) meta.push(<Text key="due" style={[styles.meta, { color: dueColor }]}>{due.label}</Text>);
+  if (due)
+    meta.push(
+      <Text key="due" style={[styles.meta, { color: dueColor }]}>
+        {due.label}
+      </Text>,
+    );
   if (task.rrule) meta.push(<Ionicons key="rep" name="repeat" size={13} color={theme.colors.textFaint} />);
-  if (duration) meta.push(<Text key="dur" style={[styles.meta, { color: theme.colors.textFaint }]}>{duration}</Text>);
+  if (duration)
+    meta.push(
+      <Text key="dur" style={[styles.meta, { color: theme.colors.textFaint }]}>
+        {duration}
+      </Text>,
+    );
   if (task.childCount > 0) {
     meta.push(
       <Text key="sub" style={[styles.meta, { color: theme.colors.textFaint }]}>
@@ -65,7 +69,12 @@ function TaskRowComponent({ task, showList = false, trashed = false, onToggle, o
       onLongPress={onLongPress ? () => onLongPress(task) : undefined}
       style={({ pressed }) => [
         styles.row,
-        { backgroundColor: pressed ? theme.colors.fill : theme.colors.surface, borderColor: theme.colors.border, borderLeftColor: !done && !trashed && task.priority > 0 ? theme.priority[task.priority] : theme.colors.border, borderLeftWidth: !done && !trashed && task.priority > 0 ? 3 : StyleSheet.hairlineWidth * 2 },
+        {
+          backgroundColor: pressed ? theme.colors.fill : theme.colors.surface,
+          borderColor: theme.colors.border,
+          borderLeftColor: !done && !trashed && task.priority > 0 ? theme.priority[task.priority] : theme.colors.border,
+          borderLeftWidth: !done && !trashed && task.priority > 0 ? 3 : borderWidth.card,
+        },
       ]}
       accessibilityRole="button"
       accessibilityLabel={`${task.title}${due ? `, due ${due.label}` : ''}`}
@@ -73,22 +82,10 @@ function TaskRowComponent({ task, showList = false, trashed = false, onToggle, o
       {trashed ? (
         <Ionicons name="trash-outline" size={20} color={theme.colors.textFaint} />
       ) : (
-        <Checkbox
-          checked={done}
-          priority={task.priority}
-          onToggle={() => onToggle(task)}
-          accessibilityLabel={done ? 'Mark as not done' : 'Mark as done'}
-        />
+        <Checkbox checked={done} priority={task.priority} onToggle={() => onToggle(task)} accessibilityLabel={done ? 'Mark as not done' : 'Mark as done'} />
       )}
       <View style={styles.body}>
-        <Text
-          numberOfLines={2}
-          style={[
-            styles.title,
-            { color: done || trashed ? theme.colors.textFaint : theme.colors.text },
-            done && styles.strike,
-          ]}
-        >
+        <Text numberOfLines={2} style={[styles.title, { color: done || trashed ? theme.colors.textFaint : theme.colors.text }, done && styles.strike]}>
           {task.title}
         </Text>
         {meta.length > 0 || task.tags.length > 0 ? (
@@ -112,16 +109,16 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: spacing.md,
     marginHorizontal: spacing.lg,
-    marginBottom: 6,
+    marginBottom: spacing.xs + spacing.xxs,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
-    minHeight: 56,
+    minHeight: size.fab,
     borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderWidth: borderWidth.card,
   },
   body: { flex: 1, minHeight: 22, justifyContent: 'center' },
   title: { fontSize: fontSize.md, lineHeight: 21, fontWeight: '500' },
   strike: { textDecorationLine: 'line-through' },
-  metaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, marginTop: 4 },
+  metaRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, marginTop: spacing.xs },
   meta: { fontSize: fontSize.xs, fontWeight: '600' },
 });

@@ -1,4 +1,4 @@
-import type { TextStyle } from 'react-native';
+import { StyleSheet, type TextStyle } from 'react-native';
 
 import type { Priority } from '@/features/tasks/types';
 
@@ -35,6 +35,12 @@ export interface ColorTokens {
   toastText: string;
   tabBar: string;
   shadow: string;
+  /** Text and icons on a saturated fill (list / habit / tag colours, danger buttons, event bars). */
+  onColor: string;
+  /** Secondary text on a saturated fill. */
+  onColorMuted: string;
+  /** Translucent badge or track on a saturated fill. */
+  onColorSoft: string;
 }
 
 export type ThemeMode = 'light' | 'dark' | 'amoled';
@@ -104,6 +110,8 @@ export interface ThemePreset {
   primary: string;
   accent: string;
   neutral: NeutralFamily;
+  /** Optional primary for dark modes (e.g. a near-white instead of a dimmed dark brand colour). */
+  darkPrimary?: string;
 }
 
 export const BRAND = {
@@ -113,6 +121,10 @@ export const BRAND = {
   paper: '#F8FAFC',
   /** Steel-blue companion used for gradients and accents. */
   steel: '#4A6FA5',
+  /** Lighter steel for the bottom of the Kova mark's gradient. */
+  steelLight: '#5B7FB5',
+  /** The spark drawn on the Kova mark. */
+  spark: '#FFFFFF',
 } as const;
 
 const STATUS_LIGHT = { success: '#0E9F6E', warning: '#D97706', danger: '#E5484D', info: '#2F6FEB' };
@@ -129,7 +141,7 @@ export function buildTheme(preset: ThemePreset, mode: ThemeMode): Theme {
   const border = amoled ? mix('#000000', n.border, 0.75) : n.border;
 
   // Keep the brand colour recognisable but always legible against the surface.
-  const primary = ensureContrast(dark ? mix(preset.primary, '#FFFFFF', 0.12) : preset.primary, surface, dark ? 4 : 3.2);
+  const primary = ensureContrast(dark ? (preset.darkPrimary ?? mix(preset.primary, '#FFFFFF', 0.12)) : preset.primary, surface, dark ? 4 : 3.2);
   const accent = ensureContrast(preset.accent, surface, 2.6);
   const status = dark ? STATUS_DARK : STATUS_LIGHT;
 
@@ -160,6 +172,9 @@ export function buildTheme(preset: ThemePreset, mode: ThemeMode): Theme {
       toastText: dark ? background : '#FFFFFF',
       tabBar: amoled ? '#000000' : surface,
       shadow: dark ? '#000000' : alpha(n.text, 0.5),
+      onColor: '#FFFFFF',
+      onColorMuted: alpha('#FFFFFF', 0.85),
+      onColorSoft: alpha('#FFFFFF', 0.22),
     },
     priority: {
       0: n.textFaint,
@@ -171,26 +186,60 @@ export function buildTheme(preset: ThemePreset, mode: ThemeMode): Theme {
 }
 
 export const spacing = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
-export const radius = { sm: 8, md: 12, lg: 16, xl: 22, pill: 999 } as const;
-export const fontSize = { xs: 11, sm: 13, md: 15, lg: 17, xl: 22, xxl: 28, hero: 34 } as const;
+export const radius = { xs: 6, sm: 8, md: 12, lg: 16, xl: 22, pill: 999 } as const;
+export const fontSize = { nano: 9, micro: 10, xs: 11, sm: 13, md: 15, lg: 17, xl: 22, xxl: 28, hero: 34 } as const;
 
-/** Typography scale — use these instead of ad-hoc font sizes in new screens. */
+/** Border widths: hairline dividers between rows, 1px outlines on elevated cards. */
+export const borderWidth = { hairline: StyleSheet.hairlineWidth, card: 1, strong: 2 } as const;
+
+/** Fixed component sizes, so headers, buttons and inputs line up on every screen. */
+export const size = {
+  /** Minimum touch target (Material + HIG). */
+  tap: 44,
+  control: 48,
+  controlSmall: 36,
+  header: 56,
+  fab: 56,
+  fabSmall: 44,
+  iconBadge: 76,
+  pill: 30,
+  /** Tappable list row (folders, pickers, task links). */
+  row: 52,
+  /** Focus play button. */
+  play: 84,
+  /** Bottom padding of scrolling content so the floating + and Kova buttons never cover the last row. */
+  fabClearance: 140,
+  /** Small square icon tile next to a row or tile label. */
+  tile: 32,
+  icon: { xs: 14, sm: 16, md: 20, lg: 24, xl: 34 },
+} as const;
+
+/** Animation durations (ms). */
+export const motion = { fast: 120, base: 200, slow: 320 } as const;
+
+/** Typography scale — every text style comes from here. */
 export const typography = {
+  display: { fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -1 },
   largeTitle: { fontSize: 32, lineHeight: 38, fontWeight: '800', letterSpacing: -0.8 },
   title: { fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.4 },
+  title3: { fontSize: 20, lineHeight: 25, fontWeight: '800', letterSpacing: -0.3 },
   headline: { fontSize: 17, lineHeight: 22, fontWeight: '600', letterSpacing: -0.2 },
   body: { fontSize: 15, lineHeight: 21, fontWeight: '400' },
   bodyStrong: { fontSize: 15, lineHeight: 21, fontWeight: '600' },
   callout: { fontSize: 14, lineHeight: 19, fontWeight: '500' },
+  subhead: { fontSize: 13, lineHeight: 17, fontWeight: '700' },
   caption: { fontSize: 12, lineHeight: 16, fontWeight: '500' },
   overline: { fontSize: 11, lineHeight: 14, fontWeight: '700', letterSpacing: 0.8, textTransform: 'uppercase' },
+  label: { fontSize: 11, lineHeight: 14, fontWeight: '600' },
+  micro: { fontSize: 10, lineHeight: 12, fontWeight: '600' },
+  nano: { fontSize: 9, lineHeight: 11, fontWeight: '600' },
+  stat: { fontSize: 24, lineHeight: 28, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  hero: { fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -1, fontVariant: ['tabular-nums'] },
+  keypad: { fontSize: 28, lineHeight: 34, fontWeight: '500' },
+  timer: { fontSize: 56, lineHeight: 64, fontWeight: '300', letterSpacing: -1, fontVariant: ['tabular-nums'] },
 } as const satisfies Record<string, TextStyle>;
 
 /** Minimum touch target (Material + HIG). */
-export const TAP = 44;
+export const TAP = size.tap;
 
-/** Palette offered when colouring lists, folders, tags, habits and calendars. */
-export const SWATCHES = [
-  '#2C3E50', '#4F46E5', '#06B6D4', '#10B981', '#84CC16', '#F59E0B',
-  '#F97316', '#EF4444', '#EC4899', '#8B5CF6', '#64748B',
-] as const;
+export { SWATCHES } from './swatches';

@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent }
 
 import { entriesForDay, layoutDay, type CalendarEntry } from '@/features/calendar/entries';
 import { alpha } from '@/theme/color';
-import { radius, spacing } from '@/theme/tokens';
+import { fontSize, radius, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 const HOUR_H = 52;
@@ -144,23 +144,23 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   headRow: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, paddingBottom: spacing.xs },
   head: { alignItems: 'center', gap: 2 },
-  headDay: { fontSize: 11, fontWeight: '600' },
+  headDay: typography.label,
   headNum: { width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
-  headNumText: { fontSize: 13, fontWeight: '700' },
+  headNumText: { ...typography.subhead, fontWeight: '700' },
   allDayRow: { flexDirection: 'row', borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: 4 },
   allDayCol: { gap: 2, paddingHorizontal: 1 },
   allDayChip: { borderRadius: 4, paddingHorizontal: 4, paddingVertical: 2 },
-  chipText: { fontSize: 11, fontWeight: '600' },
-  chipTextNarrow: { fontSize: 9 },
+  chipText: typography.label,
+  chipTextNarrow: { fontSize: fontSize.nano },
   hourRow: { position: 'absolute', left: 0, right: 0, height: HOUR_H, borderTopWidth: StyleSheet.hairlineWidth },
   hourLabel: { marginTop: -7, paddingRight: 6, textAlign: 'right' },
-  gutterText: { fontSize: 10, fontWeight: '600' },
+  gutterText: typography.micro,
   dayCol: { position: 'absolute', top: 0, height: 24 * HOUR_H, borderLeftWidth: StyleSheet.hairlineWidth },
   slot: { position: 'absolute', left: 0, right: 0, height: HOUR_H },
   block: { position: 'absolute', borderRadius: radius.sm - 2, borderLeftWidth: 3, paddingHorizontal: 3, paddingVertical: 2, overflow: 'hidden' },
-  blockText: { fontSize: 12, fontWeight: '600' },
-  blockTextNarrow: { fontSize: 10 },
-  blockTime: { fontSize: 10, fontWeight: '500' },
+  blockText: { ...typography.caption, fontWeight: '600' },
+  blockTextNarrow: { fontSize: fontSize.micro },
+  blockTime: { ...typography.micro, fontWeight: '500' },
   strike: { textDecorationLine: 'line-through' },
   nowLine: { position: 'absolute', left: -3, right: 0, height: 2 },
 });

@@ -68,8 +68,10 @@ function SmartListForm({ existing, lists, tags }: { existing: CustomSmartList | 
   const { data: preview } = useDbQuery((db) => getCustomSmartListTasks(db, rules), [JSON.stringify(rules)]);
 
   const patch = (p: Partial<SmartRules>) => setRules((r) => ({ ...r, ...p }));
-  const togglePriority = (p: Priority) => patch({ priorities: rules.priorities.includes(p) ? rules.priorities.filter((x) => x !== p) : [...rules.priorities, p].sort() });
-  const toggleList = (listId: string) => patch({ listIds: rules.listIds.includes(listId) ? rules.listIds.filter((x) => x !== listId) : [...rules.listIds, listId] });
+  const togglePriority = (p: Priority) =>
+    patch({ priorities: rules.priorities.includes(p) ? rules.priorities.filter((x) => x !== p) : [...rules.priorities, p].sort() });
+  const toggleList = (listId: string) =>
+    patch({ listIds: rules.listIds.includes(listId) ? rules.listIds.filter((x) => x !== listId) : [...rules.listIds, listId] });
   const toggleTag = (t: string) => {
     const has = rules.tags.some((x) => x.toLowerCase() === t.toLowerCase());
     patch({ tags: has ? rules.tags.filter((x) => x.toLowerCase() !== t.toLowerCase()) : [...rules.tags, t] });
@@ -114,7 +116,7 @@ function SmartListForm({ existing, lists, tags }: { existing: CustomSmartList | 
               accessibilityLabel={`Icon ${i}`}
               accessibilityState={{ selected: icon === i }}
             >
-              <Ionicons name={i} size={18} color={icon === i ? '#FFFFFF' : c.textMuted} />
+              <Ionicons name={i} size={18} color={icon === i ? c.onColor : c.textMuted} />
             </Pressable>
           ))}
         </View>

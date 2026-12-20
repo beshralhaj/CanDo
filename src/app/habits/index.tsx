@@ -28,11 +28,19 @@ export default function HabitsScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ headerRight: () => <IconButton icon="add" size={26} color={c.primary} accessibilityLabel="New habit" onPress={() => router.push('/habit-form')} /> }} />
+      <Stack.Screen
+        options={{
+          headerRight: () => <IconButton icon="add" size={26} color={c.primary} accessibilityLabel="New habit" onPress={() => router.push('/habit-form')} />,
+        }}
+      />
       <ScrollView contentContainerStyle={styles.content}>
         {active.length === 0 ? (
           <>
-            <EmptyState icon="leaf-outline" title="Build a habit" message="Small daily wins compound. Track daily or weekly habits, keep streaks alive, and see your year as a heatmap." />
+            <EmptyState
+              icon="leaf-outline"
+              title="Build a habit"
+              message="Small daily wins compound. Track daily or weekly habits, keep streaks alive, and see your year as a heatmap."
+            />
             <Button label="Create a habit" icon="add" onPress={() => router.push('/habit-form')} style={styles.cta} />
           </>
         ) : (
@@ -66,7 +74,11 @@ function HabitCard({ habit }: { habit: HabitSummary }) {
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/habits/[id]', params: { id: habit.id } })}
-      style={({ pressed }) => [styles.card, { backgroundColor: pressed ? c.fill : c.surface, borderColor: c.border }, habit.archivedAt !== null && styles.archived]}
+      style={({ pressed }) => [
+        styles.card,
+        { backgroundColor: pressed ? c.fill : c.surface, borderColor: c.border },
+        habit.archivedAt !== null && styles.archived,
+      ]}
       accessibilityRole="button"
       accessibilityLabel={`${habit.name}. Streak ${habit.currentStreak} days.`}
     >
@@ -98,7 +110,7 @@ function HabitCard({ habit }: { habit: HabitSummary }) {
                 {count}/{habit.goalPerDay}
               </Text>
             ) : (
-              <Ionicons name="checkmark" size={22} color={done ? '#FFFFFF' : tint} />
+              <Ionicons name="checkmark" size={22} color={done ? c.onColor : tint} />
             )}
           </Pressable>
         ) : null}
@@ -106,7 +118,13 @@ function HabitCard({ habit }: { habit: HabitSummary }) {
       <View style={styles.week}>
         {habit.week.map((d) => (
           <View key={d.day} style={styles.weekCol}>
-            <View style={[styles.weekDot, { backgroundColor: d.scheduled ? statusColor(d.status, tint, c) : 'transparent', borderColor: c.border }, !d.scheduled && styles.unscheduled]} />
+            <View
+              style={[
+                styles.weekDot,
+                { backgroundColor: d.scheduled ? statusColor(d.status, tint, c) : 'transparent', borderColor: c.border },
+                !d.scheduled && styles.unscheduled,
+              ]}
+            />
             <Text style={[styles.weekLabel, { color: c.textFaint }]}>{'SMTWTFS'[new Date(`${d.day}T12:00:00`).getDay()]}</Text>
           </View>
         ))}
@@ -124,10 +142,10 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   icon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   check: { width: 48, height: 48, borderRadius: 24, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-  count: { fontSize: 13, fontWeight: '800' },
+  count: { ...typography.subhead, fontWeight: '800' },
   week: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing.xs },
   weekCol: { alignItems: 'center', gap: 4 },
   weekDot: { width: 22, height: 22, borderRadius: 7 },
   unscheduled: { borderWidth: 1, borderStyle: 'dashed' },
-  weekLabel: { fontSize: 10, fontWeight: '600' },
+  weekLabel: typography.micro,
 });

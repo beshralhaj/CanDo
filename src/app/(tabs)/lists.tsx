@@ -26,7 +26,7 @@ import { SMART_LISTS, type SmartListKey } from '@/features/tasks/smartLists';
 import { getTagDetails } from '@/features/tasks/taskDetailsRepository';
 import { getSmartListCounts } from '@/features/tasks/taskRepository';
 import { alpha } from '@/theme/color';
-import { radius, spacing, typography, type ColorTokens } from '@/theme/tokens';
+import { borderWidth, radius, size, spacing, type ColorTokens, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 /** Shown as a grid of tiles at the top. */
@@ -314,15 +314,22 @@ export default function ListsScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: 140 },
+  content: { padding: spacing.lg, gap: spacing.md, paddingBottom: size.fabClearance },
   actions: { flexDirection: 'row', alignItems: 'center', marginRight: -spacing.sm },
-  folder: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, minHeight: 52 },
+  folder: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, minHeight: size.row },
   emptyLists: { padding: spacing.lg, gap: spacing.md },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  tile: { flexBasis: '31%', flexGrow: 1, borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: radius.lg, padding: spacing.md, gap: 2, minHeight: 104 },
-  tileIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
+  tile: { flexBasis: '31%', flexGrow: 1, borderWidth: borderWidth.card, borderRadius: radius.lg, padding: spacing.md, gap: spacing.xxs, minHeight: 104 },
+  tileIcon: { width: size.tile, height: size.tile, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
   tileTitle: { fontWeight: '600' },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, padding: spacing.md },
-  tag: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.md, paddingVertical: 8, borderRadius: radius.pill },
-  tagDot: { width: 8, height: 8, borderRadius: 4 },
+  tag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs + spacing.xxs,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.pill,
+  },
+  tagDot: { width: spacing.sm, height: spacing.sm, borderRadius: radius.pill },
 });

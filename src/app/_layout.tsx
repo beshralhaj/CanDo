@@ -14,6 +14,7 @@ import { Logo } from '@/components/Logo';
 import { UndoToast } from '@/components/UndoToast';
 import { migrateDbIfNeeded } from '@/db/database';
 import { DATABASE_NAME } from '@/db/schema';
+import { typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 function Splash() {
@@ -60,7 +61,7 @@ function RootNavigator() {
               headerShadowVisible: false,
               headerStyle: { backgroundColor: c.background },
               headerTintColor: c.text,
-              headerTitleStyle: { fontWeight: '700', fontSize: 17 },
+              headerTitleStyle: { fontWeight: '700', fontSize: typography.headline.fontSize },
               headerBackButtonDisplayMode: 'minimal',
               contentStyle: { backgroundColor: c.background, paddingBottom: bottom, paddingHorizontal: gutter },
             }}

@@ -45,20 +45,20 @@ export default function StatsScreen() {
     <ScrollView contentContainerStyle={styles.content}>
       <View style={[styles.levelCard, { backgroundColor: c.primary }]}>
         <View style={styles.levelTop}>
-          <View style={styles.levelBadge}>
-            <Text style={styles.levelNum}>{lvl.level}</Text>
+          <View style={[styles.levelBadge, { backgroundColor: c.onColorSoft }]}>
+            <Text style={[styles.levelNum, { color: c.primaryText }]}>{lvl.level}</Text>
           </View>
           <View style={styles.flex}>
-            <Text style={styles.levelTitle}>{levelTitle(lvl.level)}</Text>
-            <Text style={styles.levelSub}>
+            <Text style={[styles.levelTitle, { color: c.primaryText }]}>{levelTitle(lvl.level)}</Text>
+            <Text style={[styles.levelSub, { color: c.primaryText }]}>
               {lvl.total.toLocaleString()} XP total · {lvl.needed - lvl.into} XP to level {lvl.level + 1}
             </Text>
           </View>
         </View>
-        <View style={styles.xpTrack}>
-          <View style={[styles.xpFill, { width: `${Math.round(lvl.progress * 100)}%` }]} />
+        <View style={[styles.xpTrack, { backgroundColor: c.onColorSoft }]}>
+          <View style={[styles.xpFill, { backgroundColor: c.primaryText, width: `${Math.round(lvl.progress * 100)}%` }]} />
         </View>
-        <Text style={styles.levelSub}>+{stats.xpThisWeek} XP this week · tasks, focus and habits all count</Text>
+        <Text style={[styles.levelSub, { color: c.primaryText }]}>+{stats.xpThisWeek} XP this week · tasks, focus and habits all count</Text>
       </View>
 
       <View style={styles.weekNav}>
@@ -109,7 +109,11 @@ export default function StatsScreen() {
           const unlocked = a.unlockedAt !== null;
           const pct = Math.min(1, a.progress / a.target);
           return (
-            <View key={a.key} style={[styles.badge, { backgroundColor: c.surface, borderColor: unlocked ? alpha(c.warning, 0.5) : c.border }]} accessibilityLabel={`${a.title}: ${a.description}. ${unlocked ? 'Unlocked' : `${Math.round(pct * 100)}%`}`}>
+            <View
+              key={a.key}
+              style={[styles.badge, { backgroundColor: c.surface, borderColor: unlocked ? alpha(c.warning, 0.5) : c.border }]}
+              accessibilityLabel={`${a.title}: ${a.description}. ${unlocked ? 'Unlocked' : `${Math.round(pct * 100)}%`}`}
+            >
               <View style={[styles.badgeIcon, { backgroundColor: unlocked ? alpha(c.warning, 0.18) : c.fill }]}>
                 <Ionicons name={a.icon as 'trophy'} size={22} color={unlocked ? c.warning : c.textFaint} />
               </View>
@@ -134,7 +138,17 @@ export default function StatsScreen() {
   );
 }
 
-function Tile({ icon, label, value, tint }: { icon: 'checkmark-done' | 'pie-chart-outline' | 'timer-outline' | 'leaf-outline'; label: string; value: string; tint: string }) {
+function Tile({
+  icon,
+  label,
+  value,
+  tint,
+}: {
+  icon: 'checkmark-done' | 'pie-chart-outline' | 'timer-outline' | 'leaf-outline';
+  label: string;
+  value: string;
+  tint: string;
+}) {
   const theme = useTheme();
   return (
     <View style={[styles.tile, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
@@ -169,7 +183,9 @@ function BarChart({ days, metric }: { days: DayStat[]; metric: Metric }) {
               </Defs>
               <Rect x={0} y={0} width={22} height={h} rx={6} fill={v > 0 ? `url(#bar-${d.day})` : c.fill} />
             </Svg>
-            <Text style={[typography.caption, { color: d.day === today ? c.primary : c.textFaint, fontWeight: d.day === today ? '800' : '500' }]}>{d.label}</Text>
+            <Text style={[typography.caption, { color: d.day === today ? c.primary : c.textFaint, fontWeight: d.day === today ? '800' : '500' }]}>
+              {d.label}
+            </Text>
           </View>
         );
       })}
@@ -205,12 +221,12 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxxl },
   levelCard: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.md },
   levelTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  levelBadge: { width: 52, height: 52, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center' },
-  levelNum: { color: '#FFFFFF', fontSize: 24, fontWeight: '800' },
-  levelTitle: { color: '#FFFFFF', fontSize: 20, fontWeight: '800' },
-  levelSub: { color: 'rgba(255,255,255,0.85)', fontSize: 12, fontWeight: '500' },
-  xpTrack: { height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.25)', overflow: 'hidden' },
-  xpFill: { height: 10, borderRadius: 5, backgroundColor: '#FFFFFF' },
+  levelBadge: { width: 52, height: 52, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center' },
+  levelNum: typography.stat,
+  levelTitle: typography.title3,
+  levelSub: { ...typography.caption, opacity: 0.85 },
+  xpTrack: { height: 10, borderRadius: radius.pill, overflow: 'hidden' },
+  xpFill: { height: 10, borderRadius: radius.pill },
   weekNav: { flexDirection: 'row', alignItems: 'center' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: { width: '48.5%', flexGrow: 1, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth * 2, padding: spacing.md, gap: 2 },

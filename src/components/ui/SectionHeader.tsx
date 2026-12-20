@@ -39,6 +39,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
     marginTop: spacing.sm,
     marginBottom: spacing.sm,
-    minHeight: 24,
+    minHeight: spacing.xl,
   },
 });

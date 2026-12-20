@@ -29,7 +29,13 @@ export default function CountdownsScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ headerRight: () => <IconButton icon="add" size={26} color={c.primary} accessibilityLabel="New countdown" onPress={() => router.push('/countdown-form')} /> }} />
+      <Stack.Screen
+        options={{
+          headerRight: () => (
+            <IconButton icon="add" size={26} color={c.primary} accessibilityLabel="New countdown" onPress={() => router.push('/countdown-form')} />
+          ),
+        }}
+      />
       <ScrollView contentContainerStyle={styles.content}>
         {items.length === 0 ? (
           <>
@@ -54,7 +60,12 @@ function CountdownCard({ countdown, target, now }: { countdown: Countdown; targe
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/countdown-form', params: { id: countdown.id } })}
-      style={({ pressed }) => [styles.card, { backgroundColor: alpha(tint, theme.dark ? 0.18 : 0.08), borderColor: alpha(tint, 0.3) }, pressed && styles.pressed, left.past && styles.past]}
+      style={({ pressed }) => [
+        styles.card,
+        { backgroundColor: alpha(tint, theme.dark ? 0.18 : 0.08), borderColor: alpha(tint, 0.3) },
+        pressed && styles.pressed,
+        left.past && styles.past,
+      ]}
       accessibilityRole="button"
       accessibilityLabel={`${countdown.title}, ${left.label}`}
     >
@@ -70,9 +81,19 @@ function CountdownCard({ countdown, target, now }: { countdown: Countdown; targe
           {format(target, countdown.isAllDay ? 'EEE, MMM d, yyyy' : 'EEE, MMM d, yyyy · HH:mm')}
           {countdown.rrule ? ' · yearly' : ''}
         </Text>
-        {!left.past && left.days < 2 ? <Text style={[typography.caption, { color: tint, fontWeight: '700' }]}>{left.label}{!countdown.isAllDay && left.days === 0 ? ` · ${left.hours}h ${left.minutes}m` : ''}</Text> : null}
+        {!left.past && left.days < 2 ? (
+          <Text style={[typography.caption, { color: tint, fontWeight: '700' }]}>
+            {left.label}
+            {!countdown.isAllDay && left.days === 0 ? ` · ${left.hours}h ${left.minutes}m` : ''}
+          </Text>
+        ) : null}
       </View>
-      <Pressable onPress={() => void mutate((db) => setCountdownPinned(db, countdown.id, !countdown.pinned))} hitSlop={10} accessibilityRole="button" accessibilityLabel={countdown.pinned ? 'Unpin from Today' : 'Pin to Today'}>
+      <Pressable
+        onPress={() => void mutate((db) => setCountdownPinned(db, countdown.id, !countdown.pinned))}
+        hitSlop={10}
+        accessibilityRole="button"
+        accessibilityLabel={countdown.pinned ? 'Unpin from Today' : 'Pin to Today'}
+      >
         <Ionicons name={countdown.pinned ? 'pin' : 'pin-outline'} size={20} color={countdown.pinned ? tint : c.textFaint} />
       </Pressable>
     </Pressable>
@@ -87,5 +108,5 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
   past: { opacity: 0.6 },
   numBox: { width: 72, alignItems: 'center' },
-  num: { fontSize: 34, fontWeight: '800', letterSpacing: -1 },
+  num: typography.hero,
 });

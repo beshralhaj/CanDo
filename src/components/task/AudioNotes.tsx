@@ -117,7 +117,12 @@ export function AudioNotes({ taskId }: { taskId: string }) {
         const progress = selected && playStatus.duration > 0 ? playStatus.currentTime / playStatus.duration : 0;
         return (
           <View key={n.id} style={[styles.row, { borderColor: c.border }]}>
-            <Pressable onPress={() => togglePlay(n)} hitSlop={8} accessibilityRole="button" accessibilityLabel={playing ? 'Pause voice note' : 'Play voice note'}>
+            <Pressable
+              onPress={() => togglePlay(n)}
+              hitSlop={8}
+              accessibilityRole="button"
+              accessibilityLabel={playing ? 'Pause voice note' : 'Play voice note'}
+            >
               <Ionicons name={playing ? 'pause-circle' : 'play-circle'} size={32} color={c.primary} />
             </Pressable>
             <View style={styles.flex}>
@@ -136,9 +141,14 @@ export function AudioNotes({ taskId }: { taskId: string }) {
         );
       })}
       {recState.isRecording ? (
-        <Pressable onPress={() => void stop()} style={[styles.recording, { backgroundColor: c.danger }]} accessibilityRole="button" accessibilityLabel="Stop recording">
-          <Ionicons name="stop" size={18} color="#FFFFFF" />
-          <Text style={[typography.bodyStrong, styles.recText]}>Recording {formatDuration(recState.durationMillis)} — tap to save</Text>
+        <Pressable
+          onPress={() => void stop()}
+          style={[styles.recording, { backgroundColor: c.danger }]}
+          accessibilityRole="button"
+          accessibilityLabel="Stop recording"
+        >
+          <Ionicons name="stop" size={18} color={c.onColor} />
+          <Text style={[typography.bodyStrong, { color: c.onColor }]}>Recording {formatDuration(recState.durationMillis)} — tap to save</Text>
         </Pressable>
       ) : (
         <Button label="Record a voice note" icon="mic-outline" small variant="ghost" disabled={busy} onPress={() => void start()} />
@@ -154,5 +164,4 @@ const styles = StyleSheet.create({
   track: { height: 4, borderRadius: 2, overflow: 'hidden' },
   fill: { height: 4 },
   recording: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.md, padding: spacing.md },
-  recText: { color: '#FFFFFF' },
 });

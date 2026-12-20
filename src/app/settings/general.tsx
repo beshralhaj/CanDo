@@ -14,7 +14,7 @@ import { usePreference } from '@/hooks/usePreference';
 import { getLists } from '@/features/lists/listRepository';
 import { hasNotificationPermission, isExpoGo, requestNotificationPermission } from '@/features/reminders/notifications';
 import { invalidateData } from '@/stores/dataStore';
-import { radius, spacing, typography } from '@/theme/tokens';
+import { borderWidth, radius, size, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 const TIME_RE = /^([01]?\d|2[0-3]):([0-5]\d)$/;
@@ -26,19 +26,41 @@ const REMINDER_OPTIONS = [
   { value: '60', label: '1 hour' },
 ] as const;
 
-function Stepper({ label, value, unit, min, max, onChange }: { label: string; value: number; unit: string; min: number; max: number; onChange: (v: number) => void }) {
+function Stepper({
+  label,
+  value,
+  unit,
+  min,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  unit: string;
+  min: number;
+  max: number;
+  onChange: (v: number) => void;
+}) {
   const theme = useTheme();
   const c = theme.colors;
   return (
     <View style={[styles.stepRow, { borderBottomColor: c.border }]}>
       <Text style={[typography.body, styles.flex, { color: c.text }]}>{label}</Text>
-      <Pressable onPress={() => onChange(Math.max(min, value - 1))} style={[styles.stepBtn, { backgroundColor: c.fill }]} accessibilityLabel={`Decrease ${label}`}>
+      <Pressable
+        onPress={() => onChange(Math.max(min, value - 1))}
+        style={[styles.stepBtn, { backgroundColor: c.fill }]}
+        accessibilityLabel={`Decrease ${label}`}
+      >
         <Ionicons name="remove" size={18} color={c.text} />
       </Pressable>
       <Text style={[typography.bodyStrong, styles.stepValue, { color: c.text }]}>
         {value} {unit}
       </Text>
-      <Pressable onPress={() => onChange(Math.min(max, value + 1))} style={[styles.stepBtn, { backgroundColor: c.fill }]} accessibilityLabel={`Increase ${label}`}>
+      <Pressable
+        onPress={() => onChange(Math.min(max, value + 1))}
+        style={[styles.stepBtn, { backgroundColor: c.fill }]}
+        accessibilityLabel={`Increase ${label}`}
+      >
         <Ionicons name="add" size={18} color={c.text} />
       </Pressable>
     </View>
@@ -70,7 +92,14 @@ export default function GeneralSettingsScreen() {
     <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <SectionHeader title="Tasks" />
       <Card>
-        <ListItem title="Default list" subtitle="Where quick-added tasks go" icon="file-tray-outline" value={defaultList?.name ?? 'Inbox'} chevron onPress={() => setPicking(true)} />
+        <ListItem
+          title="Default list"
+          subtitle="Where quick-added tasks go"
+          icon="file-tray-outline"
+          value={defaultList?.name ?? 'Inbox'}
+          chevron
+          onPress={() => setPicking(true)}
+        />
         <ListItem
           title="Show completed tasks"
           icon="checkmark-done-outline"
@@ -135,7 +164,8 @@ export default function GeneralSettingsScreen() {
         <View style={[styles.note, { backgroundColor: c.fill }]}>
           <Ionicons name="information-circle-outline" size={16} color={c.textMuted} />
           <Text style={[typography.caption, styles.flex, { color: c.textMuted }]}>
-            In Expo Go, local reminders work but may be delayed by battery optimisation and can’t use exact alarms. Install the APK build for reliable on-time reminders.
+            In Expo Go, local reminders work but may be delayed by battery optimisation and can’t use exact alarms. Install the APK build for reliable on-time
+            reminders.
           </Text>
         </View>
       ) : null}
@@ -152,14 +182,28 @@ export default function GeneralSettingsScreen() {
           title="Auto-start breaks"
           icon="play-forward-outline"
           last
-          right={<ThemedSwitch value={focus.autoStartBreaks} onValueChange={(v) => setFocus({ ...focus, autoStartBreaks: v })} accessibilityLabel="Auto-start breaks" />}
+          right={
+            <ThemedSwitch
+              value={focus.autoStartBreaks}
+              onValueChange={(v) => setFocus({ ...focus, autoStartBreaks: v })}
+              accessibilityLabel="Auto-start breaks"
+            />
+          }
         />
       </Card>
 
       <SectionHeader title="Working hours (Kova scheduling)" />
       <View style={styles.hours}>
         <View style={styles.flex}>
-          <TextField label="Start" value={hoursDraft.start} onChangeText={(t) => commitHours({ ...hoursDraft, start: t })} placeholder="09:00" maxLength={5} keyboardType="numbers-and-punctuation" error={TIME_RE.test(hoursDraft.start) ? null : 'HH:mm'} />
+          <TextField
+            label="Start"
+            value={hoursDraft.start}
+            onChangeText={(t) => commitHours({ ...hoursDraft, start: t })}
+            placeholder="09:00"
+            maxLength={5}
+            keyboardType="numbers-and-punctuation"
+            error={TIME_RE.test(hoursDraft.start) ? null : 'HH:mm'}
+          />
         </View>
         <View style={styles.flex}>
           <TextField
@@ -193,8 +237,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxxl },
   inner: { paddingHorizontal: spacing.lg },
-  stepRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 56, borderBottomWidth: StyleSheet.hairlineWidth },
-  stepBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  stepRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: size.fab, borderBottomWidth: borderWidth.hairline },
+  stepBtn: { width: size.controlSmall, height: size.controlSmall, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   stepValue: { minWidth: 64, textAlign: 'center' },
   segmentRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: spacing.lg, gap: spacing.md },
   segment: { width: 190 },

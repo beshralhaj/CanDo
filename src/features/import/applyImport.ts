@@ -1,7 +1,7 @@
 import { now, type SQLiteDatabase } from '@/db/database';
 import { createFolder, createList, findListByName, getFolders } from '@/features/lists/listRepository';
 import { createTaskInTransaction } from '@/features/tasks/taskRepository';
-import { SWATCHES } from '@/theme/tokens';
+import { SWATCHES } from '@/theme/swatches';
 
 import { countImported, type ImportedTask } from './importers';
 

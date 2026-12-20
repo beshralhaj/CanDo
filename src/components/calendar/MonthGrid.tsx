@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { CalendarEntry } from '@/features/calendar/entries';
 import { alpha } from '@/theme/color';
 import { entriesForDay } from '@/features/calendar/entries';
-import { radius, spacing } from '@/theme/tokens';
+import { radius, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 interface MonthGridProps {
@@ -74,7 +74,7 @@ export function MonthGrid({ month, selected, entries, completedByDay, weekStarts
                 {completedByDay ? (
                   done > 0 ? (
                     <View style={[styles.heat, { backgroundColor: c.success, opacity: 0.25 + 0.75 * (done / maxCompleted) }]}>
-                      <Text style={styles.heatText}>{done}</Text>
+                      <Text style={[styles.heatText, { color: c.onColor }]}>{done}</Text>
                     </View>
                   ) : null
                 ) : (
@@ -111,15 +111,15 @@ export function MonthGrid({ month, selected, entries, completedByDay, weekStarts
 
 const styles = StyleSheet.create({
   week: { flexDirection: 'row' },
-  weekday: { flex: 1, textAlign: 'center', fontSize: 11, fontWeight: '700', paddingVertical: spacing.xs },
+  weekday: { flex: 1, textAlign: 'center', ...typography.label, fontWeight: '700', paddingVertical: spacing.xs },
   cell: { flex: 1, minHeight: 92, alignItems: 'stretch', paddingTop: 4, paddingHorizontal: 1, borderRadius: radius.md, gap: 3 },
   num: { alignSelf: 'center', minWidth: 28, paddingHorizontal: 2, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  numText: { fontSize: 14, fontWeight: '600' },
+  numText: { ...typography.callout, fontWeight: '600' },
   items: { gap: 2 },
   item: { borderRadius: 3, borderLeftWidth: 2, paddingHorizontal: 2, paddingVertical: 1 },
-  itemText: { fontSize: 9, fontWeight: '600', lineHeight: 11 },
+  itemText: typography.nano,
   strike: { textDecorationLine: 'line-through' },
-  more: { fontSize: 9, fontWeight: '700', textAlign: 'center' },
+  more: { ...typography.nano, fontWeight: '700', textAlign: 'center' },
   heat: { alignSelf: 'center', minWidth: 20, height: 16, borderRadius: 8, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 },
-  heatText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
+  heatText: { ...typography.micro, fontWeight: '800' },
 });

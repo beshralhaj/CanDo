@@ -12,7 +12,7 @@ import { pendingChangeCount } from '@/features/sync/outbox';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { invalidateData } from '@/stores/dataStore';
 import { alpha } from '@/theme/color';
-import { radius, spacing, typography } from '@/theme/tokens';
+import { radius, size, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 export default function BackupScreen() {
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxxl },
   row: { flexDirection: 'row', gap: spacing.md },
-  icon: { width: 44, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
+  icon: { width: size.tap, height: size.tap, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   btn: { marginTop: spacing.md, alignSelf: 'flex-start' },
   note: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md },
 });

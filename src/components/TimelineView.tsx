@@ -61,7 +61,11 @@ export function TimelineView({ tasks, showUnscheduled = true, header }: Timeline
         <Text style={[typography.headline, styles.flex, styles.center, { color: c.text }]}>
           {format(anchor, 'MMM d')} – {format(addDays(anchor, DAYS - 1), 'MMM d, yyyy')}
         </Text>
-        <IconButton icon="today-outline" accessibilityLabel="Jump to today" onPress={() => setAnchor(addDays(startOfWeek(new Date(), { weekStartsOn: 1 }), -7))} />
+        <IconButton
+          icon="today-outline"
+          accessibilityLabel="Jump to today"
+          onPress={() => setAnchor(addDays(startOfWeek(new Date(), { weekStartsOn: 1 }), -7))}
+        />
         <IconButton icon="chevron-forward" accessibilityLabel="Later" onPress={() => setAnchor((a) => addDays(a, 14))} />
       </View>
 
@@ -69,7 +73,12 @@ export function TimelineView({ tasks, showUnscheduled = true, header }: Timeline
         <View style={[styles.labels, { borderRightColor: c.border }]}>
           <View style={[styles.headerCell, { borderBottomColor: c.border }]} />
           {dated.map(({ t }) => (
-            <Pressable key={t.id} onPress={() => router.push({ pathname: '/task/[id]', params: { id: t.id } })} style={styles.labelCell} accessibilityRole="button">
+            <Pressable
+              key={t.id}
+              onPress={() => router.push({ pathname: '/task/[id]', params: { id: t.id } })}
+              style={styles.labelCell}
+              accessibilityRole="button"
+            >
               <Text style={[typography.caption, { color: t.status === 1 ? c.textFaint : c.text }]} numberOfLines={2}>
                 {t.title}
               </Text>
@@ -82,7 +91,10 @@ export function TimelineView({ tasks, showUnscheduled = true, header }: Timeline
               {days.map((d) => {
                 const isToday = isSameDay(d, today);
                 return (
-                  <View key={d.getTime()} style={[styles.dayCell, d.getDay() === 1 && { borderLeftColor: c.border, borderLeftWidth: StyleSheet.hairlineWidth }]}>
+                  <View
+                    key={d.getTime()}
+                    style={[styles.dayCell, d.getDay() === 1 && { borderLeftColor: c.border, borderLeftWidth: StyleSheet.hairlineWidth }]}
+                  >
                     <Text style={[styles.dayLetter, { color: c.textFaint }]}>{format(d, 'EEEEE')}</Text>
                     <View style={[styles.dayNum, isToday && { backgroundColor: c.primary }]}>
                       <Text style={[styles.dayNumText, { color: isToday ? c.primaryText : c.textMuted }]}>{format(d, 'd')}</Text>
@@ -113,7 +125,7 @@ export function TimelineView({ tasks, showUnscheduled = true, header }: Timeline
                       accessibilityLabel={`${t.title}, ${format(span.start, 'MMM d')} to ${format(span.end - 1, 'MMM d')}`}
                     >
                       {w > 60 ? (
-                        <Text style={styles.barText} numberOfLines={1}>
+                        <Text style={[styles.barText, { color: c.onColor }]} numberOfLines={1}>
                           {t.title}
                         </Text>
                       ) : null}
@@ -126,14 +138,21 @@ export function TimelineView({ tasks, showUnscheduled = true, header }: Timeline
         </ScrollView>
       </View>
       {dated.length === 0 ? (
-        <Text style={[typography.callout, styles.empty, { color: c.textMuted }]}>No dated tasks in this range. Give tasks a start or due date to see them here.</Text>
+        <Text style={[typography.callout, styles.empty, { color: c.textMuted }]}>
+          No dated tasks in this range. Give tasks a start or due date to see them here.
+        </Text>
       ) : null}
 
       {showUnscheduled && undated.length > 0 ? (
         <View style={styles.undated}>
           <Text style={[typography.overline, { color: c.textMuted }]}>Unscheduled · {undated.length}</Text>
           {undated.slice(0, 30).map((t) => (
-            <Pressable key={t.id} onPress={() => router.push({ pathname: '/task/[id]', params: { id: t.id } })} style={[styles.undatedRow, { borderColor: c.border }]} accessibilityRole="button">
+            <Pressable
+              key={t.id}
+              onPress={() => router.push({ pathname: '/task/[id]', params: { id: t.id } })}
+              style={[styles.undatedRow, { borderColor: c.border }]}
+              accessibilityRole="button"
+            >
               <Text style={[typography.body, { color: c.text }]} numberOfLines={1}>
                 {t.title}
               </Text>
@@ -156,14 +175,14 @@ const styles = StyleSheet.create({
   labelCell: { height: ROW_H, justifyContent: 'center', paddingHorizontal: spacing.sm },
   dayHeader: { flexDirection: 'row', height: 48, borderBottomWidth: StyleSheet.hairlineWidth },
   dayCell: { width: DAY_W, alignItems: 'center', justifyContent: 'center', gap: 2 },
-  dayLetter: { fontSize: 10, fontWeight: '600' },
+  dayLetter: typography.micro,
   dayNum: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  dayNumText: { fontSize: 12, fontWeight: '700' },
+  dayNumText: { ...typography.caption, fontWeight: '700' },
   weekend: { position: 'absolute', top: 0, width: DAY_W },
   todayLine: { position: 'absolute', top: 0, width: 2 },
   barRow: { height: ROW_H, justifyContent: 'center' },
   bar: { position: 'absolute', height: 24, borderRadius: 7, justifyContent: 'center', paddingHorizontal: 6 },
-  barText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
+  barText: { ...typography.label, fontWeight: '700' },
   empty: { textAlign: 'center', padding: spacing.lg },
   undated: { gap: spacing.xs },
   undatedRow: { paddingVertical: spacing.md, borderBottomWidth: StyleSheet.hairlineWidth },

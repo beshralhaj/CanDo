@@ -3,7 +3,7 @@ import { memo } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { alpha } from '@/theme/color';
-import { radius, spacing } from '@/theme/tokens';
+import { radius, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 interface YearGridProps {
@@ -98,9 +98,9 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'space-between' },
   month: { width: '48.5%', borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth * 2, padding: spacing.sm },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 2 },
-  title: { fontSize: 14, fontWeight: '800' },
-  total: { fontSize: 11, fontWeight: '700' },
+  title: { ...typography.callout, fontWeight: '800' },
+  total: { ...typography.label, fontWeight: '700' },
   row: { flexDirection: 'row' },
   cell: { flex: 1, aspectRatio: 1, alignItems: 'center', justifyContent: 'center', borderRadius: 4, margin: 0.5 },
-  day: { fontSize: 9, fontWeight: '600' },
+  day: typography.nano,
 });

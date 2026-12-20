@@ -38,7 +38,7 @@ export function UndoToast() {
 
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom: insets.bottom + 84 }]}>
-      <View style={[styles.toast, { backgroundColor: theme.colors.toast }]} accessibilityLiveRegion="polite">
+      <View style={[styles.toast, { backgroundColor: theme.colors.toast, shadowColor: theme.colors.shadow }]} accessibilityLiveRegion="polite">
         <Text style={[styles.message, { color: theme.colors.toastText }]} numberOfLines={2}>
           {current.message}
         </Text>
@@ -60,7 +60,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     gap: spacing.lg,
     elevation: 6,
-    shadowColor: '#000',
     shadowOpacity: 0.2,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 4 },

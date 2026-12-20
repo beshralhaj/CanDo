@@ -8,7 +8,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useThemeStore } from '@/stores/themeStore';
 import { getTheme, THEME_PRESETS } from '@/theme/presets';
-import { radius, spacing, typography, type Theme } from '@/theme/tokens';
+import { borderWidth, radius, size, spacing, type Theme, typography } from '@/theme/tokens';
 import { resolveMode, useTheme } from '@/theme/useTheme';
 
 const MODES = [
@@ -106,7 +106,7 @@ function Preview({ theme }: { theme: Theme }) {
           <Text style={[typography.caption, { color: c.primary, fontWeight: '700' }]}>Soft</Text>
         </View>
         <View style={[styles.btn, { backgroundColor: c.accent }]}>
-          <Text style={[typography.caption, { color: '#FFFFFF', fontWeight: '700' }]}>Accent</Text>
+          <Text style={[typography.caption, { color: c.onColor, fontWeight: '700' }]}>Accent</Text>
         </View>
         <View style={styles.flex} />
         <View style={[styles.fab, { backgroundColor: c.primary }]}>
@@ -121,21 +121,29 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   strike: { textDecorationLine: 'line-through' },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxxl },
-  preview: { borderRadius: radius.xl, borderWidth: 1, padding: spacing.lg, gap: spacing.md },
+  preview: { borderRadius: radius.xl, borderWidth: borderWidth.card, padding: spacing.lg, gap: spacing.md },
   previewHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  pill: { borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 4 },
-  previewCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth * 2, padding: spacing.md },
+  pill: { borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
+  previewCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.lg, borderWidth: borderWidth.card, padding: spacing.md },
   previewRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 22 },
   previewFoot: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  btn: { borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 6 },
-  fab: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
+  btn: { borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs + spacing.xxs },
+  fab: { width: size.controlSmall, height: size.controlSmall, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  swatch: { width: '23%', flexGrow: 1, maxWidth: '25%', borderRadius: radius.md, borderWidth: 1.5, padding: spacing.sm, gap: 6 },
-  active: { borderWidth: 2.5 },
-  swatchTop: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  blob: { width: 22, height: 22, borderRadius: 11 },
-  blobSmall: { width: 12, height: 12, borderRadius: 6 },
+  swatch: {
+    width: '23%',
+    flexGrow: 1,
+    maxWidth: '25%',
+    borderRadius: radius.md,
+    borderWidth: borderWidth.strong,
+    padding: spacing.sm,
+    gap: spacing.xs + spacing.xxs,
+  },
+  active: { borderWidth: borderWidth.strong + 0.5 },
+  swatchTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  blob: { width: 22, height: 22, borderRadius: radius.pill },
+  blobSmall: { width: spacing.md, height: spacing.md, borderRadius: radius.pill },
   check: { marginLeft: 'auto' },
-  line: { height: 8, borderRadius: 4 },
-  name: { fontSize: 11, fontWeight: '700' },
+  line: { height: spacing.sm, borderRadius: radius.pill },
+  name: { ...typography.label, fontWeight: '700' },
 });

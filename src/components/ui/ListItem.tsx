@@ -3,7 +3,7 @@ import type { ComponentProps, ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { alpha } from '@/theme/color';
-import { spacing, TAP, typography } from '@/theme/tokens';
+import { borderWidth, radius, size, spacing, TAP, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -67,7 +67,7 @@ export function ListItem({
           <View style={[styles.dot, { backgroundColor: dot }]} />
         </View>
       ) : null}
-      <View style={[styles.body, !last && { borderBottomColor: c.border, borderBottomWidth: StyleSheet.hairlineWidth }]}>
+      <View style={[styles.body, !last && { borderBottomColor: c.border, borderBottomWidth: borderWidth.hairline }]}>
         <View style={styles.texts}>
           <Text style={[typography.body, { color: destructive ? c.danger : c.text }]} numberOfLines={1}>
             {title}
@@ -93,9 +93,9 @@ export function ListItem({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', paddingLeft: spacing.lg, minHeight: TAP + 8 },
   inset: { paddingLeft: spacing.lg + 28 },
-  tile: { width: 32, height: 32, borderRadius: 9, alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
-  dotWrap: { width: 32, alignItems: 'center', marginRight: spacing.md },
-  dot: { width: 12, height: 12, borderRadius: 6 },
+  tile: { width: size.tile, height: size.tile, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', marginRight: spacing.md },
+  dotWrap: { width: size.tile, alignItems: 'center', marginRight: spacing.md },
+  dot: { width: spacing.md, height: spacing.md, borderRadius: radius.pill },
   body: {
     flex: 1,
     flexDirection: 'row',
@@ -105,5 +105,5 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     minHeight: TAP + 8,
   },
-  texts: { flex: 1, gap: 2 },
+  texts: { flex: 1, gap: spacing.xxs },
 });

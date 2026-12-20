@@ -6,7 +6,7 @@
 
 **Tasks, habits, focus and an AI planner — offline-first, open source, no paywalls.**
 
-v0.3.0 · Android &amp; iPhone · MIT
+v0.4.0 · Android &amp; iPhone · MIT
 
 <a href="https://github.com/beshralhaj/CanDo/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-2C3E50?style=for-the-badge" alt="Download"></a>
 <a href="https://github.com/beshralhaj/CanDo/releases"><img src="https://img.shields.io/badge/ALL_RELEASES-34495E?style=for-the-badge" alt="All releases"></a>
@@ -38,15 +38,15 @@ CanDo is an open-source, offline-first productivity app for Android and iPhone/i
 
 ## What's inside
 
-| Tab | What it does |
-|---|---|
-| **Today** | Progress ring, overdue + today's tasks, one-tap habit check-ins, pinned countdowns, focus minutes |
-| **Tasks** | Smart lists plus your own **custom smart lists** (rules for status, priority, lists, tags, due date, sort), folders & lists, each list as **List / Board (drag-and-drop Kanban) / Timeline (Gantt)**, Eisenhower Matrix, Countdowns, Stats, Templates |
-| **Calendar** | Agenda · Day · Week · Month · Timeline (Gantt), Google Calendar and `.ics` subscriptions, completed-tasks calendar |
-| **Focus** | Pomodoro & stopwatch linked to tasks, ambient sound mixer |
-| **Kova** | AI chat with your task context, one-tap Action Cards, project breakdown, auto-scheduling |
+| Tab          | What it does                                                                                                                                                                                                                                          |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Today**    | Progress ring, overdue + today's tasks, one-tap habit check-ins, pinned countdowns, focus minutes                                                                                                                                                     |
+| **Tasks**    | Smart lists plus your own **custom smart lists** (rules for status, priority, lists, tags, due date, sort), folders & lists, each list as **List / Board (drag-and-drop Kanban) / Timeline (Gantt)**, Eisenhower Matrix, Countdowns, Stats, Templates |
+| **Calendar** | Agenda · Day · Week · Month · Timeline (Gantt), Google Calendar and `.ics` subscriptions, completed-tasks calendar                                                                                                                                    |
+| **Focus**    | Pomodoro & stopwatch linked to tasks, ambient sound mixer                                                                                                                                                                                             |
+| **Kova**     | AI chat with your task context, one-tap Action Cards, project breakdown, auto-scheduling                                                                                                                                                              |
 
-Tags can carry notes (e.g. *studying*, *extracurriculars*) and open their own page. Home-screen widgets: Today, Focus timer, Progress (7-day chart) and Habits. On tablets the tabs move to a side rail and the app rotates.
+Tags can carry notes (e.g. _studying_, _extracurriculars_) and open their own page. Home-screen widgets: Today, Focus timer, Progress (7-day chart) and Habits. On tablets the tabs move to a side rail and the app rotates.
 
 **Bring your data:** Settings → Import reads exports from **Todoist, TickTick and Notion** (CSV or the zip they give you) and Markdown checklists. **Share → CanDo** from Gmail, Chrome or any app turns the shared text or link into a task.
 
@@ -66,7 +66,7 @@ Requires Android 7.0 or newer. CanDo has no ads and no tracking, and an account 
 
 ## Install on iPhone or iPad
 
-CanDo isn't on the App Store, so the iPhone version is installed by *sideloading* with your own free Apple ID, the same way many open-source iOS apps are.
+CanDo isn't on the App Store, so the iPhone version is installed by _sideloading_ with your own free Apple ID, the same way many open-source iOS apps are.
 
 1. On a computer, install [AltStore](https://altstore.io) (Mac or Windows) or set up [SideStore](https://sidestore.io), and install it on your iPhone or iPad following its guide.
 2. On your iPhone, open the [latest release](https://github.com/beshralhaj/CanDo/releases/latest) and download **`CanDo-v….ipa`**.
@@ -91,14 +91,14 @@ npx expo start
 
 Then scan the QR code with **Expo Go** on your Android phone (or press `a` for an emulator). Every screen works in Expo Go. A few features need the installed APK because Expo Go doesn't ship their native code; in Expo Go they explain themselves instead of crashing:
 
-| Only in the APK | In Expo Go |
-|---|---|
-| Voice capture | Explains it and suggests keyboard dictation |
-| App-icon shortcuts (New task · Today · Ask Kova) | Not shown |
-| Home-screen widget “CanDo · Today” | Not available |
-| Place reminders in the background | Checked each time you open the app |
-| Snooze / Mark done from a closed app | Work while the app is running |
-| Webhook reminders in the background (~15 min) | Sent while the app is open |
+| Only in the APK                                  | In Expo Go                                  |
+| ------------------------------------------------ | ------------------------------------------- |
+| Voice capture                                    | Explains it and suggests keyboard dictation |
+| App-icon shortcuts (New task · Today · Ask Kova) | Not shown                                   |
+| Home-screen widget “CanDo · Today”               | Not available                               |
+| Place reminders in the background                | Checked each time you open the app          |
+| Snooze / Mark done from a closed app             | Work while the app is running               |
+| Webhook reminders in the background (~15 min)    | Sent while the app is open                  |
 
 See [PLAN.md §6](PLAN.md) for the full table.
 
@@ -112,13 +112,13 @@ adb shell am start -a android.intent.action.VIEW -d "cando://add?text=Call%20Sam
 
 ## Set up Kova (bring your own key)
 
-1. Open **Settings → Kova AI** (or tap *Add API key* on the Kova tab).
+1. Open **Settings → Kova AI** (or tap _Add API key_ on the Kova tab).
 2. Pick a provider: **Google Gemini**, **OpenAI** or **Anthropic Claude**.
 3. Tap **Get a key** to open the provider's key page, create a key, and paste it in. Tap **Save key**.
 4. Choose a model (defaults: `gemini-4-hydrogen`, `gpt-6.2-sol`, `claude-sonnet-5-5`) or type any **custom model ID** your key can use.
 5. Tap **Test connection**. A green line means you're ready.
 
-Keys are stored only in the device keystore via `expo-secure-store`: never in SQLite, backups or logs, and never displayed in full. Kova sends requests straight from your phone to the provider. Choose what it can see (tasks, lists, habits) with the *Share* toggles. Without a key, or when offline, anything you type on the Kova tab is parsed locally and offered as a task.
+Keys are stored only in the device keystore via `expo-secure-store`: never in SQLite, backups or logs, and never displayed in full. Kova sends requests straight from your phone to the provider. Choose what it can see (tasks, lists, habits) with the _Share_ toggles. Without a key, or when offline, anything you type on the Kova tab is parsed locally and offered as a task.
 
 Anthropic requests use the Messages API with `anthropic-version: 2026-10-21` and send no `temperature` / `top_p` / `top_k`.
 

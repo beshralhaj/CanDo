@@ -51,7 +51,8 @@ import { useVoiceCapture } from '@/features/voice/useVoiceCapture';
 import { addDays, format, startOfDay } from 'date-fns';
 import { invalidateData } from '@/stores/dataStore';
 import { alpha } from '@/theme/color';
-import { radius, spacing, typography } from '@/theme/tokens';
+import { borderWidth, radius, size, spacing, typography } from '@/theme/tokens';
+import { haptic } from '@/components/ui/haptics';
 import { useTheme } from '@/theme/useTheme';
 
 const HISTORY_TURNS = 20;
@@ -227,8 +228,8 @@ export default function KovaScreen() {
 
         {list.map((m, i) =>
           m.role === 'user' ? (
-            <View key={m.id} style={[styles.userBubble, { backgroundColor: c.primary }]}>
-              <Text style={[typography.body, { color: c.primaryText }]} selectable>
+            <View key={m.id} style={[styles.userBubble, { backgroundColor: c.fill }]}>
+              <Text style={[typography.body, { color: c.text }]} selectable>
                 {m.content}
               </Text>
             </View>
@@ -315,7 +316,10 @@ export default function KovaScreen() {
             maxLength={4000}
           />
           <Pressable
-            onPress={() => void send(input)}
+            onPress={() => {
+              haptic.tap();
+              void send(input);
+            }}
             disabled={!input.trim() || sending}
             style={[styles.send, { backgroundColor: input.trim() && !sending ? c.primary : c.fill }]}
             accessibilityRole="button"
@@ -473,7 +477,7 @@ function AssistantMessage({
       <KovaAvatar size={28} />
       <View style={styles.flex}>
         {text ? (
-          <View style={[styles.assistantBubble, { backgroundColor: c.surface }]}>
+          <View style={styles.assistantText}>
             <Markdown source={text} />
           </View>
         ) : null}
@@ -570,7 +574,7 @@ function Welcome({ ready, offline, needsKey, onPrompt }: { ready: boolean; offli
       </View>
 
       {needsKey ? (
-        <View style={[styles.notice, styles.full, { backgroundColor: c.primarySoft, borderColor: alpha(c.primary, 0.25) }]}>
+        <View style={[styles.notice, styles.full, { backgroundColor: c.surface, borderColor: c.border }]}>
           <Text style={[typography.bodyStrong, { color: c.text }]}>Connect an AI provider</Text>
           <Text style={[typography.callout, { color: c.textMuted }]}>
             Kova uses your own API key (Gemini, OpenAI or Anthropic). It’s stored only in this device’s secure keystore. Until then, anything you type is added
@@ -676,46 +680,72 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.xs,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomWidth: borderWidth.hairline,
     gap: spacing.xs,
   },
-  pill: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: spacing.md, minHeight: 34, borderRadius: radius.pill, maxWidth: 230 },
-  pillDot: { width: 8, height: 8, borderRadius: 4 },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs + spacing.xxs,
+    paddingHorizontal: spacing.md,
+    minHeight: size.controlSmall,
+    borderRadius: radius.pill,
+    maxWidth: 230,
+  },
+  pillDot: { width: spacing.sm, height: spacing.sm, borderRadius: radius.pill },
   pillModel: { flexShrink: 1 },
-  toolIcon: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
-  chat: { padding: spacing.lg, gap: spacing.lg, flexGrow: 1 },
+  toolIcon: { width: size.tap - 4, height: size.tap - 4, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  chat: { padding: spacing.lg, gap: spacing.xl, flexGrow: 1 },
   userBubble: {
     alignSelf: 'flex-end',
     maxWidth: '85%',
     borderRadius: radius.lg,
-    borderBottomRightRadius: 6,
+    borderBottomRightRadius: radius.xs,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
   },
   assistant: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
-  assistantBubble: { borderRadius: radius.lg, borderTopLeftRadius: 6, padding: spacing.md },
+  assistantBubble: { borderRadius: radius.lg, borderTopLeftRadius: radius.xs, borderWidth: borderWidth.card, padding: spacing.md },
+  /** Kova's replies read as plain text beside the avatar, without a bubble. */
+  assistantText: { paddingTop: spacing.xxs },
   followUps: { gap: spacing.xs, paddingTop: spacing.sm },
-  followUp: { borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 6 },
-  thinkingBubble: { borderRadius: radius.lg, borderTopLeftRadius: 6, paddingHorizontal: spacing.md, paddingVertical: spacing.md },
-  dots: { flexDirection: 'row', gap: 5 },
-  dot: { width: 7, height: 7, borderRadius: 4 },
+  followUp: { borderWidth: borderWidth.card, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs + spacing.xxs },
+  thinkingBubble: { borderRadius: radius.lg, borderTopLeftRadius: radius.xs, paddingHorizontal: spacing.md, paddingVertical: spacing.md },
+  dots: { flexDirection: 'row', gap: spacing.xs },
+  dot: { width: 7, height: 7, borderRadius: radius.pill },
   hello: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, alignSelf: 'stretch' },
-  glance: { flexDirection: 'row', alignSelf: 'stretch', borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: radius.lg, paddingVertical: spacing.md },
-  glanceItem: { flex: 1, alignItems: 'center', gap: 2 },
-  promptIcon: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+  glance: { flexDirection: 'row', alignSelf: 'stretch', borderWidth: borderWidth.card, borderRadius: radius.lg, paddingVertical: spacing.md },
+  glanceItem: { flex: 1, alignItems: 'center', gap: spacing.xxs },
+  promptIcon: { width: size.pill, height: size.pill, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xxs },
   sheetIntro: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
-  composerPill: { flex: 1, flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs, borderWidth: 1, borderRadius: 26, padding: 4 },
-  time: { marginTop: 4 },
+  composerPill: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: spacing.xs,
+    borderWidth: borderWidth.card,
+    borderRadius: radius.xl + spacing.xs,
+    padding: spacing.xs,
+  },
+  time: { marginTop: spacing.xs },
   thinking: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  notice: { borderRadius: radius.lg, borderWidth: 1, padding: spacing.lg, gap: spacing.sm },
+  notice: { borderRadius: radius.lg, borderWidth: borderWidth.card, padding: spacing.lg, gap: spacing.sm },
   noticeButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.xs },
   welcome: { alignItems: 'center', gap: spacing.lg, paddingTop: spacing.md },
   prompts: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignSelf: 'stretch' },
-  prompt: { flexBasis: '47%', flexGrow: 1, gap: 2, borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: radius.lg, padding: spacing.md },
+  prompt: { flexBasis: '47%', flexGrow: 1, gap: spacing.xxs, borderWidth: borderWidth.card, borderRadius: radius.lg, padding: spacing.md },
   contextRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg, paddingTop: spacing.xs },
-  ctxChip: { flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: 5 },
+  ctxChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderWidth: borderWidth.card,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
   composer: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.md },
-  input: { flex: 1, paddingHorizontal: spacing.xs, paddingTop: 10, paddingBottom: 10, minHeight: 44, maxHeight: 140 },
-  send: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', margin: 2 },
+  input: { flex: 1, paddingHorizontal: spacing.xs, paddingVertical: spacing.sm + spacing.xxs, minHeight: size.tap, maxHeight: 140 },
+  send: { width: size.tap - 4, height: size.tap - 4, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', margin: spacing.xxs },
   sheetFooter: { padding: spacing.lg, gap: spacing.sm, alignItems: 'center' },
 });

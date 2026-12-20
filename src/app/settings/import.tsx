@@ -13,7 +13,7 @@ import { useMutation } from '@/hooks/useMutation';
 import { applyImport, type ImportResult } from '@/features/import/applyImport';
 import { pickExport, type PickedImport } from '@/features/import/importFiles';
 import { countImported, type ImportSource } from '@/features/import/importers';
-import { radius, spacing, typography } from '@/theme/tokens';
+import { borderWidth, radius, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 const SOURCE_NAMES: Record<ImportSource, string> = { todoist: 'Todoist', ticktick: 'TickTick', notion: 'Notion', markdown: 'Markdown checklist' };
@@ -162,7 +162,7 @@ export default function ImportScreen() {
 
 const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxl },
-  note: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm },
+  note: { borderWidth: borderWidth.card, borderRadius: radius.lg, padding: spacing.md, gap: spacing.sm },
   preview: { gap: spacing.sm },
   guide: { gap: spacing.xs },
   guideHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

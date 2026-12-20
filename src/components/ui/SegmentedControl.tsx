@@ -1,7 +1,9 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { radius, spacing, typography } from '@/theme/tokens';
+import { radius, size, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
+
+import { haptic } from './haptics';
 
 interface Segment<T extends string> {
   value: T;
@@ -24,7 +26,10 @@ export function SegmentedControl<T extends string>({ segments, value, onChange, 
     return (
       <Pressable
         key={s.value}
-        onPress={() => onChange(s.value)}
+        onPress={() => {
+          if (!active) haptic.select();
+          onChange(s.value);
+        }}
         accessibilityRole="tab"
         accessibilityState={{ selected: active }}
         style={[styles.segment, !scrollable && styles.stretch, active && [styles.active, { backgroundColor: c.surface, shadowColor: c.shadow }]]}
@@ -55,8 +60,15 @@ export function SegmentedControl<T extends string>({ segments, value, onChange, 
 }
 
 const styles = StyleSheet.create({
-  track: { flexDirection: 'row', padding: 3, borderRadius: radius.md, gap: 2 },
-  segment: { paddingVertical: 8, paddingHorizontal: spacing.md, borderRadius: radius.sm + 1, alignItems: 'center', justifyContent: 'center', minHeight: 36 },
-  stretch: { flex: 1, paddingHorizontal: 2 },
+  track: { flexDirection: 'row', padding: spacing.xxs + 1, borderRadius: radius.md, gap: spacing.xxs },
+  segment: {
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: size.controlSmall,
+  },
+  stretch: { flex: 1, paddingHorizontal: spacing.xxs },
   active: { shadowOpacity: 0.12, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 1 },
 });

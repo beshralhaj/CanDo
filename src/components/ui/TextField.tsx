@@ -1,6 +1,6 @@
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from 'react-native';
 
-import { radius, spacing, TAP, typography } from '@/theme/tokens';
+import { borderWidth, radius, size, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 interface TextFieldProps extends Omit<TextInputProps, 'style'> {
@@ -39,6 +39,6 @@ export function TextField({ label, hint, error, multiline, ...rest }: TextFieldP
 
 const styles = StyleSheet.create({
   wrap: { gap: 6 },
-  input: { minHeight: TAP + 4, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderWidth: 1 },
+  input: { minHeight: size.control, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderWidth: borderWidth.card },
   multiline: { minHeight: 96, textAlignVertical: 'top' },
 });

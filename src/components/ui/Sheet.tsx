@@ -22,12 +22,7 @@ export function Sheet({ visible, title, onClose, children, scroll = false }: She
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={styles.flex}>
         <Pressable style={[styles.backdrop, { backgroundColor: theme.colors.overlay }]} onPress={onClose} accessibilityLabel="Close" />
-        <View
-          style={[
-            styles.sheet,
-            { backgroundColor: theme.colors.surface, paddingBottom: Math.max(insets.bottom, spacing.lg) },
-          ]}
-        >
+        <View style={[styles.sheet, { backgroundColor: theme.colors.surface, paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
           <View style={[styles.grabber, { backgroundColor: theme.colors.borderStrong }]} />
           {title ? (
             <Text style={[typography.headline, styles.title, { color: theme.colors.text }]} accessibilityRole="header">
@@ -50,8 +45,16 @@ export function Sheet({ visible, title, onClose, children, scroll = false }: She
 const styles = StyleSheet.create({
   flex: { flex: 1, justifyContent: 'flex-end' },
   backdrop: StyleSheet.absoluteFill,
-  sheet: { borderTopLeftRadius: radius.xl, borderTopRightRadius: radius.xl, paddingTop: spacing.sm, maxHeight: '88%', width: '100%', maxWidth: 620, alignSelf: 'center' },
-  grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, marginBottom: spacing.sm },
+  sheet: {
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    paddingTop: spacing.sm,
+    maxHeight: '88%',
+    width: '100%',
+    maxWidth: 620,
+    alignSelf: 'center',
+  },
+  grabber: { alignSelf: 'center', width: 40, height: 5, borderRadius: radius.pill, marginBottom: spacing.sm },
   title: { paddingHorizontal: spacing.xl, paddingBottom: spacing.md },
   scroll: { flexGrow: 0 },
 });

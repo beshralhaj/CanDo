@@ -14,7 +14,7 @@ import { AiError, testConnection } from '@/features/ai/client';
 import { deleteApiKey, getApiKey, saveApiKey, useAiKeysStore } from '@/features/ai/keyStore';
 import { ANTHROPIC_VERSION, PROVIDER_ORDER, PROVIDERS, type AiProviderId } from '@/features/ai/providers';
 import { alpha } from '@/theme/color';
-import { radius, spacing, typography } from '@/theme/tokens';
+import { borderWidth, radius, size, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 type TestState = { status: 'idle' } | { status: 'testing' } | { status: 'ok'; detail: string; ms: number } | { status: 'error'; detail: string };
@@ -94,7 +94,9 @@ export default function AiSettingsScreen() {
         <KovaAvatar size={56} />
         <View style={styles.flex}>
           <Text style={[typography.headline, { color: c.text }]}>Bring your own key</Text>
-          <Text style={[typography.caption, { color: c.textMuted }]}>Kova talks directly from this device to the provider you choose. No CanDo server in between.</Text>
+          <Text style={[typography.caption, { color: c.textMuted }]}>
+            Kova talks directly from this device to the provider you choose. No CanDo server in between.
+          </Text>
         </View>
       </View>
 
@@ -106,7 +108,10 @@ export default function AiSettingsScreen() {
             <Pressable
               key={p}
               onPress={() => switchProvider(p)}
-              style={[styles.provider, { backgroundColor: active ? alpha(PROVIDERS[p].color, 0.12) : c.surface, borderColor: active ? PROVIDERS[p].color : c.border }]}
+              style={[
+                styles.provider,
+                { backgroundColor: active ? alpha(PROVIDERS[p].color, 0.12) : c.surface, borderColor: active ? PROVIDERS[p].color : c.border },
+              ]}
               accessibilityRole="radio"
               accessibilityState={{ selected: active }}
               accessibilityLabel={`${PROVIDERS[p].name}${hasKey[p] ? ', key saved' : ''}`}
@@ -145,13 +150,28 @@ export default function AiSettingsScreen() {
                   accessibilityLabel={`${info.name} API key`}
                 />
               </View>
-              <Pressable onPress={() => setShowKey((v) => !v)} hitSlop={8} style={styles.eye} accessibilityRole="button" accessibilityLabel={showKey ? 'Hide key' : 'Show key'}>
+              <Pressable
+                onPress={() => setShowKey((v) => !v)}
+                hitSlop={8}
+                style={styles.eye}
+                accessibilityRole="button"
+                accessibilityLabel={showKey ? 'Hide key' : 'Show key'}
+              >
                 <Ionicons name={showKey ? 'eye-off-outline' : 'eye-outline'} size={22} color={c.textMuted} />
               </Pressable>
             </View>
             <View style={styles.buttons}>
               <Button label="Save key" icon="lock-closed" onPress={() => void saveKey()} disabled={!keyInput.trim()} />
-              {editingKey ? <Button label="Cancel" variant="ghost" onPress={() => { setEditingKey(false); setKeyInput(''); }} /> : null}
+              {editingKey ? (
+                <Button
+                  label="Cancel"
+                  variant="ghost"
+                  onPress={() => {
+                    setEditingKey(false);
+                    setKeyInput('');
+                  }}
+                />
+              ) : null}
               <View style={styles.flex} />
               <Button label="Get a key" icon="open-outline" variant="ghost" small onPress={() => void Linking.openURL(info.keyUrl)} />
             </View>
@@ -172,7 +192,13 @@ export default function AiSettingsScreen() {
             key={m.id}
             title={m.label}
             subtitle={`${m.id} · ${m.note}`}
-            right={model === m.id ? <Ionicons name="checkmark-circle" size={22} color={c.primary} /> : <Ionicons name="ellipse-outline" size={22} color={c.textFaint} />}
+            right={
+              model === m.id ? (
+                <Ionicons name="checkmark-circle" size={22} color={c.primary} />
+              ) : (
+                <Ionicons name="ellipse-outline" size={22} color={c.textFaint} />
+              )
+            }
             last={i === info.models.length - 1}
             onPress={() => {
               setModel(provider, m.id);
@@ -198,16 +224,27 @@ export default function AiSettingsScreen() {
         <Button label="Use" small variant="soft" onPress={applyCustom} disabled={!customModel.trim() || customModel.trim() === model} style={styles.useBtn} />
       </View>
       {provider === 'anthropic' ? (
-        <Text style={[typography.caption, { color: c.textFaint }]}>Messages API · anthropic-version {ANTHROPIC_VERSION} · no temperature/top_p/top_k sent.</Text>
+        <Text style={[typography.caption, { color: c.textFaint }]}>
+          Messages API · anthropic-version {ANTHROPIC_VERSION} · no temperature/top_p/top_k sent.
+        </Text>
       ) : null}
 
       <Card padded>
         <View style={styles.keyRow}>
           <View style={styles.flex}>
             <Text style={[typography.bodyStrong, { color: c.text }]}>Test connection</Text>
-            <Text style={[typography.caption, { color: c.textMuted }]}>Sends one tiny request to {info.short} with model {model}.</Text>
+            <Text style={[typography.caption, { color: c.textMuted }]}>
+              Sends one tiny request to {info.short} with model {model}.
+            </Text>
           </View>
-          <Button label="Test" icon="pulse" small loading={test.status === 'testing'} onPress={() => void runTest()} disabled={!hasKey[provider] && !keyInput.trim()} />
+          <Button
+            label="Test"
+            icon="pulse"
+            small
+            loading={test.status === 'testing'}
+            onPress={() => void runTest()}
+            disabled={!hasKey[provider] && !keyInput.trim()}
+          />
         </View>
         {test.status === 'ok' ? (
           <View style={[styles.status, { backgroundColor: alpha(c.success, 0.12) }]}>
@@ -226,12 +263,29 @@ export default function AiSettingsScreen() {
 
       <SectionHeader title="What Kova can see" />
       <Card>
-        <ListItem title="Tasks" subtitle="Overdue, today, next 7 days, unscheduled" icon="checkbox-outline" right={<ThemedSwitch value={context.tasks} onValueChange={(v) => setContext({ tasks: v })} accessibilityLabel="Share tasks" />} />
-        <ListItem title="Lists" subtitle="Names and open counts" icon="list-outline" right={<ThemedSwitch value={context.lists} onValueChange={(v) => setContext({ lists: v })} accessibilityLabel="Share lists" />} />
-        <ListItem title="Habits" subtitle="Today’s habits and streaks" icon="leaf-outline" last right={<ThemedSwitch value={context.habits} onValueChange={(v) => setContext({ habits: v })} accessibilityLabel="Share habits" />} />
+        <ListItem
+          title="Tasks"
+          subtitle="Overdue, today, next 7 days, unscheduled"
+          icon="checkbox-outline"
+          right={<ThemedSwitch value={context.tasks} onValueChange={(v) => setContext({ tasks: v })} accessibilityLabel="Share tasks" />}
+        />
+        <ListItem
+          title="Lists"
+          subtitle="Names and open counts"
+          icon="list-outline"
+          right={<ThemedSwitch value={context.lists} onValueChange={(v) => setContext({ lists: v })} accessibilityLabel="Share lists" />}
+        />
+        <ListItem
+          title="Habits"
+          subtitle="Today’s habits and streaks"
+          icon="leaf-outline"
+          last
+          right={<ThemedSwitch value={context.habits} onValueChange={(v) => setContext({ habits: v })} accessibilityLabel="Share habits" />}
+        />
       </Card>
       <Text style={[typography.caption, { color: c.textFaint }]}>
-        Only what’s switched on is sent, and only when you message Kova. Calendar events and working hours are included with tasks so Kova can schedule around them.
+        Only what’s switched on is sent, and only when you message Kova. Calendar events and working hours are included with tasks so Kova can schedule around
+        them.
       </Text>
     </ScrollView>
   );
@@ -243,14 +297,14 @@ const styles = StyleSheet.create({
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxxl },
   hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   providers: { flexDirection: 'row', gap: spacing.sm },
-  provider: { flex: 1, borderWidth: 1.5, borderRadius: radius.lg, padding: spacing.md, gap: 4, minHeight: 84 },
-  providerDot: { width: 10, height: 10, borderRadius: 5 },
+  provider: { flex: 1, borderWidth: borderWidth.strong, borderRadius: radius.lg, padding: spacing.md, gap: spacing.xs, minHeight: 84 },
+  providerDot: { width: 10, height: 10, borderRadius: radius.pill },
   keyRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   keyEdit: { gap: spacing.sm },
-  eye: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  eye: { width: size.tap, height: size.tap, alignItems: 'center', justifyContent: 'center' },
   buttons: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   privacy: { flexDirection: 'row', gap: spacing.sm, borderRadius: radius.md, padding: spacing.md, marginTop: spacing.md },
   customRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  useBtn: { marginTop: 22 },
+  useBtn: { marginTop: spacing.xl - spacing.xxs },
   status: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.md, padding: spacing.md, marginTop: spacing.md },
 });

@@ -2,6 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet } from 'react-native';
 
 import type { Priority } from '@/features/tasks/types';
+import { borderWidth } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 interface CheckboxProps {
@@ -41,5 +42,5 @@ export function Checkbox({ checked, onToggle, priority = 0, size = 22, round = f
 }
 
 const styles = StyleSheet.create({
-  box: { borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
+  box: { borderWidth: borderWidth.strong, alignItems: 'center', justifyContent: 'center' },
 });

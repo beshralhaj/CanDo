@@ -102,7 +102,9 @@ function LockPad() {
             style={({ pressed }) => [styles.key, key !== 'bio' && key !== 'del' && { backgroundColor: c.fill }, pressed && { opacity: 0.6 }]}
           >
             {key === 'bio' ? (
-              bio.available ? <Ionicons name="finger-print" size={28} color={c.primary} /> : null
+              bio.available ? (
+                <Ionicons name="finger-print" size={28} color={c.primary} />
+              ) : null
             ) : key === 'del' ? (
               <Ionicons name="backspace-outline" size={26} color={c.text} />
             ) : (
@@ -127,6 +129,6 @@ const styles = StyleSheet.create({
   dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2 },
   pad: { flexDirection: 'row', flexWrap: 'wrap', width: 3 * 84, gap: 0, justifyContent: 'center' },
   key: { width: 68, height: 68, borderRadius: 34, margin: 8, alignItems: 'center', justifyContent: 'center' },
-  keyText: { fontSize: 28, fontWeight: '500' },
+  keyText: typography.keypad,
   ok: { marginTop: spacing.lg, padding: spacing.md },
 });

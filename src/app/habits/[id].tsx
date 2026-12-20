@@ -11,7 +11,16 @@ import { IconButton } from '@/components/ui/IconButton';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useDbQuery } from '@/hooks/useDbQuery';
 import { useMutation } from '@/hooks/useMutation';
-import { cycleHabitDay, dayKey, deleteHabit, getHabitDetail, isScheduled, setHabitArchived, setHabitLog, type HabitStatus } from '@/features/habits/habitRepository';
+import {
+  cycleHabitDay,
+  dayKey,
+  deleteHabit,
+  getHabitDetail,
+  isScheduled,
+  setHabitArchived,
+  setHabitLog,
+  type HabitStatus,
+} from '@/features/habits/habitRepository';
 import { radius, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
@@ -64,7 +73,12 @@ export default function HabitDetailScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: habit.name, headerRight: () => <IconButton icon="ellipsis-horizontal-circle-outline" accessibilityLabel="Habit options" onPress={menu} /> }} />
+      <Stack.Screen
+        options={{
+          title: habit.name,
+          headerRight: () => <IconButton icon="ellipsis-horizontal-circle-outline" accessibilityLabel="Habit options" onPress={menu} />,
+        }}
+      />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.stats}>
           <Stat label="Current streak" value={`🔥 ${habit.currentStreak}`} />
@@ -77,9 +91,24 @@ export default function HabitDetailScreen() {
           <Card padded>
             <Text style={[typography.overline, { color: c.textMuted }]}>Today</Text>
             <View style={styles.todayRow}>
-              <Button label={todayLog?.status === 'done' ? 'Done ✓' : 'Done'} variant={todayLog?.status === 'done' ? 'primary' : 'soft'} small onPress={() => setToday(todayLog?.status === 'done' ? null : 'done')} />
-              <Button label="Skip" variant={todayLog?.status === 'skipped' ? 'primary' : 'outline'} small onPress={() => setToday(todayLog?.status === 'skipped' ? null : 'skipped')} />
-              <Button label="Missed" variant={todayLog?.status === 'missed' ? 'danger' : 'outline'} small onPress={() => setToday(todayLog?.status === 'missed' ? null : 'missed')} />
+              <Button
+                label={todayLog?.status === 'done' ? 'Done ✓' : 'Done'}
+                variant={todayLog?.status === 'done' ? 'primary' : 'soft'}
+                small
+                onPress={() => setToday(todayLog?.status === 'done' ? null : 'done')}
+              />
+              <Button
+                label="Skip"
+                variant={todayLog?.status === 'skipped' ? 'primary' : 'outline'}
+                small
+                onPress={() => setToday(todayLog?.status === 'skipped' ? null : 'skipped')}
+              />
+              <Button
+                label="Missed"
+                variant={todayLog?.status === 'missed' ? 'danger' : 'outline'}
+                small
+                onPress={() => setToday(todayLog?.status === 'missed' ? null : 'missed')}
+              />
             </View>
             <Text style={[typography.caption, { color: c.textFaint }]}>Skipped days don’t break your streak (rest days, travel, sickness).</Text>
           </Card>
@@ -138,7 +167,9 @@ export default function HabitDetailScreen() {
         <Card padded>
           <View style={styles.infoRow}>
             <Ionicons name="repeat" size={16} color={c.textMuted} />
-            <Text style={[typography.callout, { color: c.text }]}>{habit.rrule === 'FREQ=DAILY' ? 'Every day' : habit.rrule.replace('FREQ=WEEKLY;BYDAY=', 'Weekly on ').replace(/,/g, ', ')}</Text>
+            <Text style={[typography.callout, { color: c.text }]}>
+              {habit.rrule === 'FREQ=DAILY' ? 'Every day' : habit.rrule.replace('FREQ=WEEKLY;BYDAY=', 'Weekly on ').replace(/,/g, ', ')}
+            </Text>
           </View>
           <View style={styles.infoRow}>
             <Ionicons name="flag-outline" size={16} color={c.textMuted} />
@@ -174,10 +205,17 @@ const styles = StyleSheet.create({
   center: { textAlign: 'center' },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxxl },
   stats: { flexDirection: 'row', gap: spacing.sm },
-  stat: { flex: 1, alignItems: 'center', paddingVertical: spacing.md, paddingHorizontal: 4, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth * 2 },
+  stat: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: spacing.md,
+    paddingHorizontal: 4,
+    borderRadius: radius.lg,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+  },
   todayRow: { flexDirection: 'row', gap: spacing.sm, marginVertical: spacing.sm },
   months: { flexDirection: 'row', gap: GAP, marginBottom: 4 },
-  month: { width: CELL, fontSize: 9, fontWeight: '600', overflow: 'visible' },
+  month: { ...typography.nano, width: CELL, overflow: 'visible' },
   heatmap: { flexDirection: 'row', gap: GAP },
   heatCol: { gap: GAP },
   cell: { width: CELL, height: CELL, borderRadius: 3 },

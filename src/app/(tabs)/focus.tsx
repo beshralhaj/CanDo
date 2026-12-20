@@ -20,7 +20,7 @@ import { AMBIENT_SOUNDS, useAmbientStore } from '@/features/focus/ambientStore';
 import { getFocusSummary, getRecentSessions, type FocusMode } from '@/features/focus/focusRepository';
 import { elapsedMs, PHASE_LABELS, phaseDurationMs, useFocusStore } from '@/features/focus/focusStore';
 import { queryTaskItems } from '@/features/tasks/taskRepository';
-import { radius, spacing, typography } from '@/theme/tokens';
+import { borderWidth, radius, size, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 const MODES = [
@@ -93,13 +93,19 @@ export default function FocusScreen() {
     <View style={styles.flex}>
       <ScrollView contentContainerStyle={styles.content}>
         <SegmentedControl segments={MODES} value={focus.mode} onChange={(m: FocusMode) => focus.setMode(m)} />
-        {focus.status !== 'idle' ? (
-          <Text style={[typography.caption, styles.center, { color: c.textFaint }]}>Stop the timer to switch modes.</Text>
-        ) : null}
+        {focus.status !== 'idle' ? <Text style={[typography.caption, styles.center, { color: c.textFaint }]}>Stop the timer to switch modes.</Text> : null}
 
         <View style={styles.ringWrap}>
-          <ProgressRing progress={progress} size={260} stroke={14} color={ringColor} accessibilityLabel={`${PHASE_LABELS[focus.phase]}, ${clock(shown)} ${isPomodoro ? 'remaining' : 'elapsed'}`}>
-            <Text style={[typography.overline, { color: focus.phase === 'work' ? c.primary : c.success }]}>{isPomodoro ? PHASE_LABELS[focus.phase] : 'Stopwatch'}</Text>
+          <ProgressRing
+            progress={progress}
+            size={260}
+            stroke={14}
+            color={ringColor}
+            accessibilityLabel={`${PHASE_LABELS[focus.phase]}, ${clock(shown)} ${isPomodoro ? 'remaining' : 'elapsed'}`}
+          >
+            <Text style={[typography.overline, { color: focus.phase === 'work' ? c.primary : c.success }]}>
+              {isPomodoro ? PHASE_LABELS[focus.phase] : 'Stopwatch'}
+            </Text>
             <Text style={[styles.time, { color: c.text }]} accessibilityElementsHidden>
               {clock(shown)}
             </Text>
@@ -113,7 +119,12 @@ export default function FocusScreen() {
           </ProgressRing>
         </View>
 
-        <Pressable onPress={() => setPicking(true)} style={[styles.taskPick, { backgroundColor: c.surface, borderColor: c.border }]} accessibilityRole="button" accessibilityHint="Choose a task to focus on">
+        <Pressable
+          onPress={() => setPicking(true)}
+          style={[styles.taskPick, { backgroundColor: c.surface, borderColor: c.border }]}
+          accessibilityRole="button"
+          accessibilityHint="Choose a task to focus on"
+        >
           <Ionicons name={focus.taskId ? 'checkbox-outline' : 'add-circle-outline'} size={20} color={c.primary} />
           <Text style={[typography.body, styles.flex, { color: focus.taskId ? c.text : c.textMuted }]} numberOfLines={1}>
             {focus.taskTitle ?? 'Link a task (optional)'}
@@ -140,7 +151,12 @@ export default function FocusScreen() {
           {isPomodoro ? (
             <RoundButton icon="play-skip-forward" label="Skip" onPress={() => void focus.skip(db)} />
           ) : (
-            <RoundButton icon={ambientPlaying ? 'volume-high' : 'musical-notes-outline'} label="Sounds" active={ambientPlaying} onPress={() => setMixer(true)} />
+            <RoundButton
+              icon={ambientPlaying ? 'volume-high' : 'musical-notes-outline'}
+              label="Sounds"
+              active={ambientPlaying}
+              onPress={() => setMixer(true)}
+            />
           )}
         </View>
 
@@ -195,7 +211,19 @@ function Stat({ label, value }: { label: string; value: string }) {
   );
 }
 
-function RoundButton({ icon, label, onPress, disabled, active }: { icon: 'stop' | 'play-skip-forward' | 'volume-high' | 'musical-notes-outline'; label: string; onPress: () => void; disabled?: boolean; active?: boolean }) {
+function RoundButton({
+  icon,
+  label,
+  onPress,
+  disabled,
+  active,
+}: {
+  icon: 'stop' | 'play-skip-forward' | 'volume-high' | 'musical-notes-outline';
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  active?: boolean;
+}) {
   const theme = useTheme();
   const c = theme.colors;
   return (
@@ -304,24 +332,42 @@ const styles = StyleSheet.create({
   pad: { padding: spacing.lg },
   content: { padding: spacing.lg, gap: spacing.lg, paddingBottom: spacing.xxxl },
   ringWrap: { alignItems: 'center', marginVertical: spacing.sm },
-  time: { fontSize: 56, fontWeight: '300', fontVariant: ['tabular-nums'], letterSpacing: -1 },
-  cycle: { flexDirection: 'row', gap: 6, marginTop: spacing.xs },
-  cycleDot: { width: 8, height: 8, borderRadius: 4 },
-  taskPick: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, minHeight: 52, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth * 2 },
+  time: typography.timer,
+  cycle: { flexDirection: 'row', gap: spacing.xs + spacing.xxs, marginTop: spacing.xs },
+  cycleDot: { width: spacing.sm, height: spacing.sm, borderRadius: radius.pill },
+  taskPick: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingHorizontal: spacing.lg,
+    minHeight: size.row,
+    borderRadius: radius.lg,
+    borderWidth: borderWidth.card,
+  },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xxl },
-  play: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center', elevation: 6, shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 6 } },
-  round: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
+  play: {
+    width: size.play,
+    height: size.play,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 5,
+    shadowOpacity: 0.22,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+  },
+  round: { width: size.fab, height: size.fab, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.6 },
   soundLink: { flexDirection: 'row', alignSelf: 'center', alignItems: 'center', gap: spacing.xs, padding: spacing.sm },
   stats: { flexDirection: 'row', gap: spacing.sm },
-  stat: { flex: 1, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth * 2, padding: spacing.md, alignItems: 'center' },
+  stat: { flex: 1, borderRadius: radius.lg, borderWidth: borderWidth.card, padding: spacing.md, alignItems: 'center' },
   pickerSearch: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
-  searchInput: { borderRadius: radius.md, paddingHorizontal: spacing.md, minHeight: 44 },
+  searchInput: { borderRadius: radius.md, paddingHorizontal: spacing.md, minHeight: size.tap },
   pickerList: { maxHeight: 420 },
   mixer: { paddingHorizontal: spacing.xl, gap: spacing.md, paddingBottom: spacing.lg },
-  mixRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 },
-  mixIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  mixRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: size.tap },
+  mixIcon: { width: size.tile, height: size.tile, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   mixLabel: { width: 92 },
-  masterRow: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: spacing.md },
+  masterRow: { borderTopWidth: borderWidth.hairline, paddingTop: spacing.md },
   mixButtons: { flexDirection: 'row', alignItems: 'center' },
 });

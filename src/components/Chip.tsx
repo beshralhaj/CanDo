@@ -1,6 +1,7 @@
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 
 import { fontSize, radius, spacing } from '@/theme/tokens';
+import { alpha } from '@/theme/color';
 import { useTheme } from '@/theme/useTheme';
 
 interface ChipProps {
@@ -27,16 +28,13 @@ export function Chip({ label, color, selected = false, onPress, onLongPress, sma
         styles.chip,
         small && styles.small,
         {
-          backgroundColor: selected ? tint : `${tint}1F`,
+          backgroundColor: selected ? tint : alpha(tint, 0.12),
           borderColor: selected ? tint : 'transparent',
         },
         style,
       ]}
     >
-      <Text
-        numberOfLines={1}
-        style={[styles.label, small && styles.smallLabel, { color: selected ? '#FFFFFF' : tint }]}
-      >
+      <Text numberOfLines={1} style={[styles.label, small && styles.smallLabel, { color: selected ? theme.colors.onColor : tint }]}>
         {label}
       </Text>
     </Pressable>

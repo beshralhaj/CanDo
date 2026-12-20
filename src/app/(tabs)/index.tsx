@@ -1,12 +1,12 @@
 import { Ionicons } from '@expo/vector-icons';
 import { addDays, format, startOfDay } from 'date-fns';
-import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { TaskListView } from '@/components/TaskListView';
 import { Card } from '@/components/ui/Card';
 import { FloatingActions } from '@/components/ui/FloatingActions';
+import { haptic } from '@/components/ui/haptics';
 import { ProgressRing } from '@/components/ui/ProgressRing';
 import { SectionHeader } from '@/components/ui/SectionHeader';
 import { useDbQuery } from '@/hooks/useDbQuery';
@@ -16,7 +16,7 @@ import { getFocusSummary } from '@/features/focus/focusRepository';
 import { getHabitSummaries, tapHabitToday, type HabitSummary } from '@/features/habits/habitRepository';
 import { getSmartListTasks, queryTaskItems } from '@/features/tasks/taskRepository';
 import { alpha } from '@/theme/color';
-import { radius, spacing, typography } from '@/theme/tokens';
+import { borderWidth, radius, size, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 function greeting(hour: number): string {
@@ -58,7 +58,7 @@ export default function TodayScreen() {
     <View style={styles.header}>
       <Card padded style={styles.hero}>
         <View style={styles.heroText}>
-          <Text style={[typography.caption, { color: c.textMuted }]}>{format(now, 'EEEE, MMMM d')}</Text>
+          <Text style={[typography.overline, { color: c.textFaint }]}>{format(now, 'EEEE, MMMM d')}</Text>
           <Text style={[typography.title, { color: c.text }]}>{greeting(now.getHours())}</Text>
           <Text style={[typography.callout, { color: c.textMuted }]}>
             {total === 0
@@ -69,12 +69,12 @@ export default function TodayScreen() {
           </Text>
           {data?.focus && data.focus.focusSec > 0 ? (
             <View style={styles.inline}>
-              <Ionicons name="timer-outline" size={14} color={c.primary} />
+              <Ionicons name="timer-outline" size={size.icon.xs} color={c.primary} />
               <Text style={[typography.caption, { color: c.primary }]}>{Math.round(data.focus.focusSec / 60)} min focused today</Text>
             </View>
           ) : null}
         </View>
-        <ProgressRing progress={progress} size={84} stroke={9} accessibilityLabel={`${done.length} of ${total} tasks done today`}>
+        <ProgressRing progress={progress} size={size.iconBadge} stroke={spacing.sm - 1} accessibilityLabel={`${done.length} of ${total} tasks done today`}>
           <Text style={[typography.headline, { color: c.text }]}>
             {done.length}/{total}
           </Text>
@@ -101,7 +101,7 @@ export default function TodayScreen() {
                 key={h.id}
                 habit={h}
                 onTap={() => {
-                  void Haptics.selectionAsync();
+                  haptic.select();
                   void mutate((db) => tapHabitToday(db, h));
                 }}
               />
@@ -142,20 +142,16 @@ function HabitChip({ habit, onTap }: { habit: HabitSummary; onTap: () => void })
       accessibilityRole="button"
       accessibilityLabel={`${habit.name}, ${done ? 'done today' : 'not done yet'}`}
       accessibilityHint="Tap to check in, long press for details"
-      style={({ pressed }) => [
-        styles.chip,
-        { backgroundColor: done ? tint : c.surface, borderColor: done ? tint : c.border },
-        pressed && styles.pressed,
-      ]}
+      style={({ pressed }) => [styles.chip, { backgroundColor: done ? tint : c.surface, borderColor: done ? tint : c.border }, pressed && styles.pressed]}
     >
-      <View style={[styles.chipIcon, { backgroundColor: done ? 'rgba(255,255,255,0.22)' : alpha(tint, 0.14) }]}>
-        <Ionicons name={done ? 'checkmark' : ((habit.icon ?? 'leaf-outline') as 'leaf-outline')} size={16} color={done ? '#FFFFFF' : tint} />
+      <View style={[styles.chipIcon, { backgroundColor: done ? c.onColorSoft : alpha(tint, 0.14) }]}>
+        <Ionicons name={done ? 'checkmark' : ((habit.icon ?? 'leaf-outline') as 'leaf-outline')} size={size.icon.sm} color={done ? c.onColor : tint} />
       </View>
       <View>
-        <Text style={[typography.callout, { color: done ? '#FFFFFF' : c.text, fontWeight: '600' }]} numberOfLines={1}>
+        <Text style={[typography.callout, { color: done ? c.onColor : c.text, fontWeight: '600' }]} numberOfLines={1}>
           {habit.name}
         </Text>
-        <Text style={[typography.caption, { color: done ? 'rgba(255,255,255,0.85)' : c.textMuted }]}>
+        <Text style={[typography.caption, { color: done ? c.onColorMuted : c.textMuted }]}>
           {label}
           {habit.currentStreak > 0 ? ` · 🔥 ${habit.currentStreak}` : ''}
         </Text>
@@ -189,12 +185,22 @@ function CountdownChip({ countdown }: { countdown: Countdown }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   header: { padding: spacing.lg, paddingBottom: 0 },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, marginBottom: spacing.sm },
-  heroText: { flex: 1, gap: 4 },
-  inline: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, padding: spacing.xl, marginBottom: spacing.md },
+  heroText: { flex: 1, gap: spacing.xs },
+  inline: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, marginTop: spacing.xxs },
   hscroll: { gap: spacing.sm, paddingBottom: spacing.sm },
-  chip: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm, paddingLeft: spacing.sm, paddingRight: spacing.lg, borderRadius: radius.lg, borderWidth: 1, maxWidth: 220 },
-  chipIcon: { width: 30, height: 30, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingVertical: spacing.sm,
+    paddingLeft: spacing.sm,
+    paddingRight: spacing.lg,
+    borderRadius: radius.lg,
+    borderWidth: borderWidth.card,
+    maxWidth: 220,
+  },
+  chipIcon: { width: size.pill, height: size.pill, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.8 },
-  countdown: { width: 120, padding: spacing.md, borderRadius: radius.lg, borderWidth: 1 },
+  countdown: { width: 120, padding: spacing.md, borderRadius: radius.lg, borderWidth: borderWidth.card },
 });

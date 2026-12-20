@@ -17,7 +17,7 @@ export function MicButton({ voice, size = 24 }: { voice: VoiceCapture; size?: nu
       accessibilityLabel={voice.listening ? 'Stop dictation' : 'Dictate with your voice'}
       accessibilityState={{ busy: voice.listening }}
     >
-      <Ionicons name={voice.listening ? 'stop' : 'mic-outline'} size={size - 4} color={voice.listening ? '#FFFFFF' : c.textMuted} />
+      <Ionicons name={voice.listening ? 'stop' : 'mic-outline'} size={size - 4} color={voice.listening ? c.onColor : c.textMuted} />
     </Pressable>
   );
 }

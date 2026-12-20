@@ -3,11 +3,11 @@ import { buildTheme, type Theme, type ThemeMode, type ThemePreset } from './toke
 /** 44 curated presets. Each works in Light, Dark and AMOLED. Ids are persisted — never rename one. */
 export const THEME_PRESETS: readonly ThemePreset[] = [
   // Default: matches the logo (slate charcoal #2C3E50 on #F8FAFC paper).
-  { id: 'cando', name: 'CanDo', primary: '#2C3E50', accent: '#4A6FA5', neutral: 'brand' },
+  { id: 'cando', name: 'CanDo', primary: '#2C3E50', accent: '#4A6FA5', neutral: 'brand', darkPrimary: '#E2E8F0' },
   // The original indigo → cyan look, kept for anyone who preferred it.
   { id: 'electric', name: 'Electric', primary: '#4F46E5', accent: '#06B6D4', neutral: 'slate' },
-  { id: 'minimal', name: 'Minimal', primary: '#27272A', accent: '#71717A', neutral: 'zinc' },
-  { id: 'mono', name: 'Mono', primary: '#000000', accent: '#52525B', neutral: 'zinc' },
+  { id: 'minimal', name: 'Minimal', primary: '#27272A', accent: '#71717A', neutral: 'zinc', darkPrimary: '#E4E4E7' },
+  { id: 'mono', name: 'Mono', primary: '#000000', accent: '#52525B', neutral: 'zinc', darkPrimary: '#FAFAFA' },
   { id: 'paper', name: 'Paper', primary: '#57534E', accent: '#A8A29E', neutral: 'sand' },
   { id: 'indigo', name: 'Indigo', primary: '#6366F1', accent: '#A5B4FC', neutral: 'slate' },
   { id: 'midnight', name: 'Midnight', primary: '#4338CA', accent: '#7C3AED', neutral: 'lavender' },

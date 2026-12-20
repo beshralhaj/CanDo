@@ -12,7 +12,7 @@ import { useMutation } from '@/hooks/useMutation';
 import { getList } from '@/features/lists/listRepository';
 import { parseTaskInput } from '@/features/tasks/nlp/parseTaskInput';
 import { createTaskFromText } from '@/features/tasks/taskRepository';
-import { radius, spacing, typography } from '@/theme/tokens';
+import { borderWidth, radius, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 /** Typing shortcuts, explained in words (the symbols are optional — plain words work too). */
@@ -131,9 +131,9 @@ const styles = StyleSheet.create({
   container: { padding: spacing.lg, gap: spacing.lg },
   contextRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   examples: { gap: spacing.sm },
-  example: { borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
-  exampleChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  shortcuts: { borderWidth: StyleSheet.hairlineWidth * 2, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
+  example: { borderWidth: borderWidth.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
+  exampleChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs + spacing.xxs },
+  shortcuts: { borderWidth: borderWidth.card, borderRadius: radius.md, padding: spacing.md, gap: spacing.sm },
   shortcutRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.md },
   shortcutCode: { fontWeight: '700', minWidth: 120 },
   shortcutMeaning: { flex: 1 },

@@ -24,7 +24,7 @@ import {
   useAccount,
   validatePassword,
 } from '@/features/account/account';
-import { radius, spacing, typography } from '@/theme/tokens';
+import { borderWidth, radius, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 const SETUP_STEPS = [
@@ -348,5 +348,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   links: { flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: spacing.sm },
   banner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg },
-  note: { borderWidth: 1, borderRadius: radius.lg, padding: spacing.md },
+  note: { borderWidth: borderWidth.card, borderRadius: radius.lg, padding: spacing.md },
 });

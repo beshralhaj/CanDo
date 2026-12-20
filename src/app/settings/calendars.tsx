@@ -20,7 +20,7 @@ import {
   type CalendarSubscription,
 } from '@/features/calendar/calendarRepository';
 import { invalidateData } from '@/stores/dataStore';
-import { radius, spacing, SWATCHES, typography } from '@/theme/tokens';
+import { borderWidth, radius, spacing, SWATCHES, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 export default function CalendarsScreen() {
@@ -159,13 +159,13 @@ export default function CalendarsScreen() {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  mb: { marginBottom: spacing.md, marginTop: 2 },
+  mb: { marginBottom: spacing.md, marginTop: spacing.xxs },
   content: { padding: spacing.lg, gap: spacing.md, paddingBottom: spacing.xxxl },
   form: { gap: spacing.sm },
   swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, marginVertical: spacing.xs },
-  swatch: { width: 28, height: 28, borderRadius: 14, borderWidth: 3 },
+  swatch: { width: 28, height: 28, borderRadius: radius.pill, borderWidth: borderWidth.strong + 1 },
   subHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  dot: { width: 12, height: 12, borderRadius: 6 },
+  dot: { width: spacing.md, height: spacing.md, borderRadius: radius.pill },
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   note: { flexDirection: 'row', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, alignItems: 'center' },
 });

@@ -18,7 +18,7 @@ import { useDbQuery } from '@/hooks/useDbQuery';
 import { buildEntries, entriesForDay, type CalendarEntry } from '@/features/calendar/entries';
 import { getCompletedInRange, getDayCounts, getEventsInRange, getTasksInRange, getUnscheduledTasks } from '@/features/calendar/calendarRepository';
 import { alpha } from '@/theme/color';
-import { radius, spacing, typography } from '@/theme/tokens';
+import { borderWidth, radius, size, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 type CalView = 'agenda' | 'day' | '3day' | 'week' | 'weeks' | 'month' | 'year' | 'timeline';
@@ -425,14 +425,14 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
     padding: spacing.sm,
     borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: borderWidth.hairline,
   },
   flex: { flex: 1 },
   center: { textAlign: 'center' },
   top: { paddingHorizontal: spacing.lg, paddingTop: spacing.sm, gap: spacing.xs },
   toolbar: { flexDirection: 'row', alignItems: 'center' },
   variants: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  monthContent: { padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm, paddingBottom: 140 },
+  monthContent: { padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.sm, paddingBottom: size.fabClearance },
   dayTitle: { marginTop: spacing.md },
   dayList: { gap: spacing.sm },
   entry: {
@@ -441,19 +441,19 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     padding: spacing.md,
     borderRadius: radius.md,
-    borderWidth: StyleSheet.hairlineWidth * 2,
-    minHeight: 56,
+    borderWidth: borderWidth.card,
+    minHeight: size.fab,
   },
-  entryBar: { width: 4, alignSelf: 'stretch', borderRadius: 2 },
+  entryBar: { width: spacing.xs, alignSelf: 'stretch', borderRadius: radius.pill },
   strike: { textDecorationLine: 'line-through' },
-  emptyDay: { borderWidth: 1, borderStyle: 'dashed', borderRadius: radius.md, padding: spacing.lg, alignItems: 'center' },
-  agenda: { padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.lg, paddingBottom: 140 },
+  emptyDay: { borderWidth: borderWidth.card, borderStyle: 'dashed', borderRadius: radius.md, padding: spacing.lg, alignItems: 'center' },
+  agenda: { padding: spacing.lg, paddingTop: spacing.sm, gap: spacing.lg, paddingBottom: size.fabClearance },
   agendaDay: { gap: spacing.sm },
-  agendaHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 },
-  dateBadge: { width: 44, height: 44, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  badgeDay: { fontSize: 17, fontWeight: '800', lineHeight: 20 },
-  badgeMon: { fontSize: 10, fontWeight: '700', textTransform: 'uppercase' },
-  free: { marginLeft: 56 },
+  agendaHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: size.tap },
+  dateBadge: { width: size.tap, height: size.tap, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  badgeDay: { ...typography.headline, fontWeight: '800', lineHeight: 20 },
+  badgeMon: { ...typography.micro, fontWeight: '700', textTransform: 'uppercase' },
+  free: { marginLeft: size.tap + spacing.md },
   kovaHint: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg },
   subLink: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'center', padding: spacing.md },
 });
