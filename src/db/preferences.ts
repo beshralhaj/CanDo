@@ -21,6 +21,8 @@ export interface Preferences {
   accountEmail: string | null;
   /** Random id naming this device's sync copy. */
   syncDeviceId: string;
+  /** The one-time "sync across devices?" offer after the first new task has been answered or dismissed. */
+  syncPromptSeen: boolean;
   /** Last successful sync (epoch ms), or 0. */
   lastSyncAt: number;
   /** Device id → updated_at of the synced copies already merged. */
@@ -51,6 +53,7 @@ export const DEFAULT_PREFERENCES: Preferences = {
   googleAccount: null,
   accountEmail: null,
   syncDeviceId: '',
+  syncPromptSeen: false,
   lastSyncAt: 0,
   syncSeen: {},
   weekStartsOn: 1,
@@ -78,7 +81,8 @@ export function getPreference<K extends keyof Preferences>(name: K): Preferences
     const parsed = JSON.parse(raw) as Preferences[K];
     const fallback = DEFAULT_PREFERENCES[name];
     // Object preferences gain new keys over time: fill any missing ones from the defaults.
-    if (isPlainObject(fallback) && isPlainObject(parsed)) return { ...(fallback as Record<string, unknown>), ...(parsed as Record<string, unknown>) } as Preferences[K];
+    if (isPlainObject(fallback) && isPlainObject(parsed))
+      return { ...(fallback as Record<string, unknown>), ...(parsed as Record<string, unknown>) } as Preferences[K];
     return parsed;
   } catch {
     return DEFAULT_PREFERENCES[name];

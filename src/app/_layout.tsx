@@ -11,6 +11,7 @@ import { AppServices } from '@/components/AppServices';
 import { useLayout } from '@/hooks/useLayout';
 import { LockOverlay } from '@/components/LockOverlay';
 import { Logo } from '@/components/Logo';
+import { SyncPrompt } from '@/components/SyncPrompt';
 import { UndoToast } from '@/components/UndoToast';
 import { migrateDbIfNeeded } from '@/db/database';
 import { DATABASE_NAME } from '@/db/schema';
@@ -98,6 +99,7 @@ function RootNavigator() {
             <Stack.Screen name="smart-list-form" options={{ title: 'Smart list', presentation: 'modal' }} />
           </Stack>
           <UndoToast />
+          <SyncPrompt />
           <LockOverlay />
         </SQLiteProvider>
       </Suspense>

@@ -303,12 +303,12 @@ export default function KovaScreen() {
 
       <View style={[styles.composer, { backgroundColor: c.background }]}>
         <View style={[styles.composerPill, { backgroundColor: c.surface, borderColor: c.border }]}>
-          <MicButton voice={voice} />
+          <MicButton voice={voice} style={styles.mic} />
           <TextInput
             value={voice.listening && voice.partial ? `${input}${input ? ' ' : ''}${voice.partial}` : input}
             editable={!voice.listening}
             onChangeText={setInput}
-            placeholder={voice.listening ? 'Listening…' : canChat ? 'Ask Kova anything…' : 'Type a task — Kova will add it locally'}
+            placeholder={voice.listening ? 'Listening…' : canChat ? 'Ask Kova anything…' : 'Type a task to add…'}
             placeholderTextColor={c.textFaint}
             multiline
             style={[typography.body, styles.input, { color: c.text }]}
@@ -721,6 +721,7 @@ const styles = StyleSheet.create({
   composerPill: {
     flex: 1,
     flexDirection: 'row',
+    // Every child is the same height, so one line sits centred and longer text grows upward with the buttons at the bottom.
     alignItems: 'flex-end',
     gap: spacing.xs,
     borderWidth: borderWidth.card,
@@ -745,7 +746,17 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   composer: { flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.md },
-  input: { flex: 1, paddingHorizontal: spacing.xs, paddingVertical: spacing.sm + spacing.xxs, minHeight: size.tap, maxHeight: 140 },
-  send: { width: size.tap - 4, height: size.tap - 4, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', margin: spacing.xxs },
+  input: {
+    flex: 1,
+    paddingHorizontal: spacing.xs,
+    // One line of body text sits exactly in the middle of a tap-height row on both platforms.
+    paddingVertical: (size.tap - typography.body.lineHeight) / 2,
+    minHeight: size.tap,
+    maxHeight: 140,
+    textAlignVertical: 'center',
+    includeFontPadding: false,
+  },
+  mic: { width: size.tap, height: size.tap, borderRadius: radius.pill },
+  send: { width: size.tap, height: size.tap, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   sheetFooter: { padding: spacing.lg, gap: spacing.sm, alignItems: 'center' },
 });

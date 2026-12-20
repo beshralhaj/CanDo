@@ -6,7 +6,7 @@
 
 **Tasks, habits, focus and an AI planner — offline-first, open source, no paywalls.**
 
-v0.4.0 · Android &amp; iPhone · MIT
+v0.4.1 · Android &amp; iPhone · MIT
 
 <a href="https://github.com/beshralhaj/CanDo/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-2C3E50?style=for-the-badge" alt="Download"></a>
 <a href="https://github.com/beshralhaj/CanDo/releases"><img src="https://img.shields.io/badge/ALL_RELEASES-34495E?style=for-the-badge" alt="All releases"></a>
@@ -19,6 +19,9 @@ v0.4.0 · Android &amp; iPhone · MIT
 </div>
 
 CanDo is an open-source, offline-first productivity app for Android and iPhone/iPad built with React Native (Expo) and SQLite. It features unlimited folders, nested subtasks, Pomodoro timers, habit tracking, calendar views, and local-first privacy with zero artificial paywalls. **Kova**, the built-in AI planning assistant, uses your own API key.
+
+> [!NOTE]
+> **Kova's AI doesn't work out of the box.** CanDo has no AI server of its own, so Kova needs an API key from Google Gemini, OpenAI or Anthropic that you add yourself ([setup steps](#set-up-kova-bring-your-own-key)). Gemini has a free tier. Everything else in CanDo works fully without a key, and without one Kova still turns what you type into tasks.
 
 - **Architecture & roadmap:** [PLAN.md](PLAN.md)
 - **Database schema:** [DATABASE.md](DATABASE.md)
@@ -111,6 +114,8 @@ adb shell am start -a android.intent.action.VIEW -d "cando://add?text=Call%20Sam
 ```
 
 ## Set up Kova (bring your own key)
+
+Kova is off until you add a key. Any usage costs are billed by the provider to your own account; CanDo never sees or charges for it.
 
 1. Open **Settings → Kova AI** (or tap _Add API key_ on the Kova tab).
 2. Pick a provider: **Google Gemini**, **OpenAI** or **Anthropic Claude**.

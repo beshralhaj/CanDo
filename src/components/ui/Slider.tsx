@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
 
@@ -33,6 +33,11 @@ export function Slider({ value, onChange, accessibilityLabel, color, disabled = 
   const track = Math.max(1, width - THUMB);
   // Value when the drag began; only touched in gesture callbacks.
   const start = useRef(0);
+  // Latest props for gesture callbacks, which may have been created on an earlier render.
+  const live = useRef({ clamped, track, onChange });
+  useLayoutEffect(() => {
+    live.current = { clamped, track, onChange };
+  });
 
   const pan = usePanGesture({
     enabled: !disabled,
@@ -41,12 +46,13 @@ export function Slider({ value, onChange, accessibilityLabel, color, disabled = 
     activeOffsetX: [-8, 8],
     failOffsetY: [-10, 10],
     onActivate: () => {
-      start.current = clamped;
+      start.current = live.current.clamped;
     },
     onUpdate: (e) => {
       if (!('translationX' in e)) return;
-      const next = snap(start.current + e.translationX / track);
-      if (next !== snap(clamped)) onChange(next);
+      const { clamped: now, track: span, onChange: emit } = live.current;
+      const next = snap(start.current + e.translationX / span);
+      if (next !== snap(now)) emit(next);
     },
   });
   const tap = useTapGesture({
@@ -54,9 +60,10 @@ export function Slider({ value, onChange, accessibilityLabel, color, disabled = 
     runOnJS: true,
     onActivate: (e) => {
       if (!('x' in e)) return;
+      const { clamped: now, track: span, onChange: emit } = live.current;
       // A tap steps toward the tapped side instead of jumping there.
-      const dir = e.x > clamped * track + THUMB / 2 ? 1 : -1;
-      onChange(snap(clamped + dir * A11Y_STEP));
+      const dir = e.x > now * span + THUMB / 2 ? 1 : -1;
+      emit(snap(now + dir * A11Y_STEP));
     },
   });
   const gesture = useExclusiveGestures(pan, tap);

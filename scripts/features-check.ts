@@ -230,7 +230,8 @@ async function main() {
   // ── Focus & stats ─────────────────────────────────────────────────────────
   const focusTask = await createTaskFromText(db, 'Deep work block');
   assert.ok(focusTask);
-  const start = Date.now() - 25 * 60000;
+  // Never before midnight, so the "today" and "this week" sums below hold at any hour.
+  const start = Math.max(Date.now() - 25 * 60000, today.getTime());
   await recordFocusSession(db, {
     taskId: focusTask,
     mode: 'pomodoro',

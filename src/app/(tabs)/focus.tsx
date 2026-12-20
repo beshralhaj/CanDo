@@ -297,7 +297,9 @@ function AmbientMixer({ visible, onClose }: { visible: boolean; onClose: () => v
   return (
     <Sheet visible={visible} title="Ambient mixer" onClose={onClose} scroll>
       <View style={styles.mixer}>
-        <Text style={[typography.callout, { color: c.textMuted }]}>Blend sounds to mask distractions. Raise a slider to add a layer.</Text>
+        <Text style={[typography.callout, { color: c.textMuted }]}>
+          Blend sounds to mask distractions. Drag a slider to add a layer, or press Play for rain.
+        </Text>
         {AMBIENT_SOUNDS.map((s) => (
           <View key={s.id} style={styles.mixRow}>
             <View style={[styles.mixIcon, { backgroundColor: volumes[s.id] > 0 ? c.primarySoft : c.fill }]}>
@@ -319,7 +321,7 @@ function AmbientMixer({ visible, onClose }: { visible: boolean; onClose: () => v
         <View style={styles.mixButtons}>
           <Button label="Stop all" variant="outline" small onPress={stopAll} disabled={!anyOn && !playing} />
           <View style={styles.flex} />
-          <Button label={playing ? 'Pause' : 'Play'} icon={playing ? 'pause' : 'play'} onPress={toggle} disabled={!anyOn} />
+          <Button label={playing ? 'Pause' : 'Play'} icon={playing ? 'pause' : 'play'} onPress={toggle} />
         </View>
       </View>
     </Sheet>
