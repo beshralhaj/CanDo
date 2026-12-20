@@ -1,0 +1,83 @@
+# Builds an unsigned iPhone/iPad app (.ipa) on a GitHub-hosted Mac, free for public repositories.
+# People install it with AltStore or SideStore, which sign it with their own (free) Apple ID.
+# Run it from the Actions tab ("Run workflow"), optionally naming a release tag to attach the .ipa to.
+name: iOS build
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to attach the .ipa to (e.g. v0.3.0). Leave empty to only keep it as a build artifact.
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.22.1
+          cache: npm
+
+      - name: Use the newest stable Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | grep -viE 'beta|_rc' | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+
+      - run: npm ci
+
+      - name: Generate the iOS project
+        run: npx expo prebuild -p ios --clean --no-install
+        env:
+          CI: 1
+
+      # CanDo only uses local notifications. Free Apple IDs can't sign the push entitlement,
+      # so it's removed to keep the app installable with AltStore / SideStore.
+      - name: Remove push entitlement
+        run: |
+          for f in ios/*/*.entitlements; do /usr/libexec/PlistBuddy -c 'Delete :aps-environment' "$f" || true; done
+
+      - name: Install pods
+        run: cd ios && pod install
+
+      - name: Build (unsigned)
+        run: |
+          WS=$(ls -d ios/*.xcworkspace)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          echo "SCHEME=$SCHEME" >> "$GITHUB_ENV"
+          set +e
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' -derivedDataPath ios/build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" > build.log 2>&1
+          STATUS=$?
+          set -e
+          if [ $STATUS -ne 0 ]; then grep -E 'error:|BUILD FAILED' build.log | head -60; tail -80 build.log; exit $STATUS; fi
+          tail -5 build.log
+
+      - name: Package .ipa
+        run: |
+          VERSION=$(node -p "require('./app.json').expo.version")
+          APP=$(ls -d ios/build/Build/Products/Release-iphoneos/*.app)
+          mkdir Payload
+          cp -R "$APP" Payload/
+          zip -qry "CanDo-v$VERSION.ipa" Payload
+          ls -l CanDo-*.ipa
+          shasum -a 256 CanDo-*.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CanDo-ipa
+          path: CanDo-*.ipa
+
+      - name: Attach to release
+        if: ${{ inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ inputs.release_tag }}" CanDo-*.ipa --clobber
