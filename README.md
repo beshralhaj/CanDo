@@ -23,6 +23,19 @@ CanDo is an open-source, offline-first productivity app for Android and iPhone/i
 - **Architecture & roadmap:** [PLAN.md](PLAN.md)
 - **Database schema:** [DATABASE.md](DATABASE.md)
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="50%"><b>Today</b><br><br><img src="docs/screenshots/today.jpg" alt="Today screen" width="260"></td>
+    <td align="center" width="50%"><b>Kova</b><br><br><img src="docs/screenshots/kova.jpg" alt="Kova screen" width="260"></td>
+  </tr>
+  <tr>
+    <td align="center" width="50%"><b>Calendar</b><br><br><img src="docs/screenshots/calendar.jpg" alt="Calendar screen" width="260"></td>
+    <td align="center" width="50%"><b>Focus</b><br><br><img src="docs/screenshots/focus.jpg" alt="Focus screen" width="260"></td>
+  </tr>
+</table>
+
 ## What's inside
 
 | Tab | What it does |
