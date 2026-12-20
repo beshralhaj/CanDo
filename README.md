@@ -1,16 +1,24 @@
-<p align="center">
-  <img src="assets/brand/cando-logo-full.png" alt="CanDo" width="260">
-</p>
+<div align="center">
 
-<p align="center">
-  <a href="https://github.com/beshralhaj/CanDo/releases/latest"><b>Download the latest APK</b></a>
-  ·
-  <a href="PLAN.md">Roadmap</a>
-  ·
-  <a href="CONTRIBUTING.md">Contributing</a>
-</p>
+<img src="assets/icon.png" alt="CanDo app icon" width="120">
 
-CanDo is an open-source, offline-first Android productivity app built with React Native (Expo) and SQLite. It features unlimited folders, nested subtasks, Pomodoro timers, habit tracking, calendar views, and local-first privacy with zero artificial paywalls. **Kova**, the built-in AI planning assistant, uses your own API key.
+# CanDo
+
+**Tasks, habits, focus and an AI planner — offline-first, open source, no paywalls.**
+
+v0.3.0 · Android &amp; iPhone · MIT
+
+<a href="https://github.com/beshralhaj/CanDo/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-2C3E50?style=for-the-badge" alt="Download"></a>
+<a href="https://github.com/beshralhaj/CanDo/releases"><img src="https://img.shields.io/badge/ALL_RELEASES-34495E?style=for-the-badge" alt="All releases"></a>
+<a href="#install-on-android"><img src="https://img.shields.io/badge/INSTALL_ON_ANDROID-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Install on Android"></a>
+<a href="#install-on-iphone-or-ipad"><img src="https://img.shields.io/badge/INSTALL_ON_IPHONE-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Install on iPhone or iPad"></a>
+<a href="#build-an-installable-apk"><img src="https://img.shields.io/badge/BUILD_FROM_SOURCE-5D6D7E?style=for-the-badge" alt="Build from source"></a>
+
+<a href="PLAN.md">Roadmap</a> · <a href="CONTRIBUTING.md">Contributing</a>
+
+</div>
+
+CanDo is an open-source, offline-first productivity app for Android and iPhone/iPad built with React Native (Expo) and SQLite. It features unlimited folders, nested subtasks, Pomodoro timers, habit tracking, calendar views, and local-first privacy with zero artificial paywalls. **Kova**, the built-in AI planning assistant, uses your own API key.
 
 - **Architecture & roadmap:** [PLAN.md](PLAN.md)
 - **Database schema:** [DATABASE.md](DATABASE.md)
@@ -35,13 +43,28 @@ Tasks also get a custom repeat editor (every N days/weeks/months/years, weekdays
 
 Search, Habits and Settings are always in the header; the **+** button (quick add with natural language, a native date/time picker and a dictation button) is on every main screen. Reminders can be timed or tied to a place, come with **Snooze 10m · Snooze 1h · Mark done** buttons, can keep re-firing until you respond, or can go to a webhook (ntfy, Home Assistant, Discord, Slack, or IFTTT/Zapier for email).
 
-## Install on your phone
+## Install on Android
 
 1. On your Android phone, open the [latest release](https://github.com/beshralhaj/CanDo/releases/latest) and download **`CanDo-v….apk`**.
 2. Open the file. If Android asks, allow your browser or file manager to **install unknown apps**.
 3. Tap **Install**. Updates to the app's code arrive automatically over the air; new releases with native changes come as a new APK you install over the old one (your data stays).
 
 Requires Android 7.0 or newer. CanDo has no ads and no tracking, and an account is optional; your data stays on the phone unless you sign in to sync, and then it leaves the phone only end-to-end encrypted.
+
+## Install on iPhone or iPad
+
+CanDo isn't on the App Store, so the iPhone version is installed by *sideloading* with your own free Apple ID, the same way many open-source iOS apps are.
+
+1. On a computer, install [AltStore](https://altstore.io) (Mac or Windows) or set up [SideStore](https://sidestore.io), and install it on your iPhone or iPad following its guide.
+2. On your iPhone, open the [latest release](https://github.com/beshralhaj/CanDo/releases/latest) and download **`CanDo-v….ipa`**.
+3. Open it with AltStore or SideStore (Share → AltStore / SideStore, or **+** in the My Apps tab) and sign in with your Apple ID when asked.
+4. On iOS 16 or newer, turn on **Settings → Privacy & Security → Developer Mode** if iOS asks, then restart.
+
+With a free Apple ID the app must be refreshed every **7 days** (AltStore/SideStore do it automatically over Wi-Fi), and at most 3 sideloaded apps can be active. Your tasks stay when it refreshes. Requires iOS 16.4 or newer.
+
+On iPhone everything works except the Android-only parts: home-screen widgets and Google Calendar sign-in (use a calendar's secret iCal link under Settings → Calendar subscriptions instead). Account sync works between iPhone and Android.
+
+The `.ipa` is built by the **iOS build** workflow in GitHub Actions (Actions → iOS build → Run workflow) on a free GitHub-hosted Mac, unsigned.
 
 ## Run it in Expo Go
 
