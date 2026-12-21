@@ -368,7 +368,7 @@ dependencies = [
 
 [[package]]
 name = "cando"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "keyring",
  "tauri",

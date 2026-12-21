@@ -6,7 +6,7 @@
 
 **Tasks, habits, focus and an AI planner — offline-first, open source, no paywalls.**
 
-v0.5.0 · Android · iPhone · Windows · macOS · Linux · MIT
+v0.5.1 · Android · iPhone · Windows · macOS · Linux · MIT
 
 <a href="https://github.com/beshralhaj/CanDo/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-2C3E50?style=for-the-badge" alt="Download"></a>
 <a href="https://github.com/beshralhaj/CanDo/releases"><img src="https://img.shields.io/badge/ALL_RELEASES-34495E?style=for-the-badge" alt="All releases"></a>
