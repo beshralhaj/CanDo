@@ -1,7 +1,7 @@
 import { addDays, format, isSameDay, startOfDay } from 'date-fns';
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { useRef, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent, type ScrollViewInstance } from 'react-native';
 
 import { entriesForDay, layoutDay, type CalendarEntry } from '@/features/calendar/entries';
 import { alpha } from '@/theme/color';
@@ -9,6 +9,8 @@ import { fontSize, radius, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
 const HOUR_H = 52;
+/** The grid opens at about 7am rather than midnight. */
+const START_Y = Math.max(0, 7 * HOUR_H - 20);
 const GUTTER = 44;
 
 interface TimeGridProps {
@@ -20,6 +22,8 @@ interface TimeGridProps {
 /** Day / week view: an hour grid with overlap-aware blocks, an all-day row and a "now" line. */
 export function TimeGrid({ days, entries, onSlotPress }: TimeGridProps) {
   const theme = useTheme();
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const scrolled = useRef(false);
   const c = theme.colors;
   const [width, setWidth] = useState(0);
   const colW = width > 0 ? (width - GUTTER) / days.length : 0;
@@ -76,7 +80,17 @@ export function TimeGrid({ days, entries, onSlotPress }: TimeGridProps) {
           ))}
         </View>
       ) : null}
-      <ScrollView contentOffset={{ x: 0, y: Math.max(0, 7 * HOUR_H - 20) }} contentContainerStyle={{ height: 24 * HOUR_H + spacing.xl }}>
+      <ScrollView
+        ref={scrollRef}
+        // contentOffset is iOS-only, so every platform also scrolls once the grid is laid out.
+        contentOffset={{ x: 0, y: START_Y }}
+        onLayout={() => {
+          if (scrolled.current) return;
+          scrolled.current = true;
+          scrollRef.current?.scrollTo({ y: START_Y, animated: false });
+        }}
+        contentContainerStyle={{ height: 24 * HOUR_H + spacing.xl }}
+      >
         {Array.from({ length: 24 }, (_, h) => (
           <View key={h} style={[styles.hourRow, { top: h * HOUR_H, borderTopColor: c.border }]}>
             <Text style={[styles.gutterText, styles.hourLabel, { width: GUTTER, color: c.textFaint }]}>

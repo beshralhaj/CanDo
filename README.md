@@ -30,16 +30,32 @@ CanDo is an open-source, offline-first productivity app for Android, iPhone/iPad
 
 ## Screenshots
 
+**Phone** (Android and iPhone)
+
+<p align="center">
+  <img src="docs/screenshots/phone/today.jpg" alt="Today" width="180">&nbsp;
+  <img src="docs/screenshots/phone/tasks.jpg" alt="Tasks" width="180">&nbsp;
+  <img src="docs/screenshots/phone/calendar.jpg" alt="Calendar agenda" width="180">&nbsp;
+  <img src="docs/screenshots/phone/focus.jpg" alt="Focus timer" width="180">&nbsp;
+  <img src="docs/screenshots/phone/kova.jpg" alt="Kova" width="180">&nbsp;
+  <img src="docs/screenshots/phone/habits.jpg" alt="Habits" width="180">
+</p>
+
+**Desktop** (macOS, Windows and Linux)
+
+<p align="center">
+  <img src="docs/screenshots/desktop/today.jpg" alt="CanDo on macOS: Today" width="860">
+</p>
+
 <table>
   <tr>
-    <td align="center" width="50%"><b>Today</b><br><br><img src="docs/screenshots/today.jpg" alt="Today screen" width="260"></td>
-    <td align="center" width="50%"><b>Kova</b><br><br><img src="docs/screenshots/kova.jpg" alt="Kova screen" width="260"></td>
-  </tr>
-  <tr>
-    <td align="center" width="50%"><b>Calendar</b><br><br><img src="docs/screenshots/calendar.jpg" alt="Calendar screen" width="260"></td>
-    <td align="center" width="50%"><b>Focus</b><br><br><img src="docs/screenshots/focus.jpg" alt="Focus screen" width="260"></td>
+    <td align="center" width="33%"><b>Calendar</b><br><img src="docs/screenshots/desktop/calendar.jpg" alt="Calendar week view on macOS" width="280"></td>
+    <td align="center" width="33%"><b>Focus</b><br><img src="docs/screenshots/desktop/focus.jpg" alt="Focus timer on macOS" width="280"></td>
+    <td align="center" width="33%"><b>Kova</b><br><img src="docs/screenshots/desktop/kova.jpg" alt="Kova on macOS" width="280"></td>
   </tr>
 </table>
+
+More in [docs/screenshots](docs/screenshots).
 
 ## What's inside
 

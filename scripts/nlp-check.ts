@@ -66,4 +66,16 @@ for (const [input, title, byDay] of [
 }
 // A day name inside another word is not a recurrence day.
 assert.equal(parseTaskInput('Run every monday sunset', ref).rrule, 'FREQ=WEEKLY;BYDAY=MO');
+// A bare "weekend" is part of the title; an explicit day and time still win.
+{
+  const p = parseTaskInput('Plan weekend trip sat 11am', ref);
+  assert.equal(p.title, 'Plan weekend trip');
+  assert.equal(p.isAllDay, false);
+  assert.equal(new Date(p.dueAt ?? 0).getDay(), 6);
+  assert.equal(new Date(p.dueAt ?? 0).getHours(), 11);
+  assert.equal(parseTaskInput('Weekend getaway', ref).title, 'Weekend getaway');
+  assert.equal(parseTaskInput('Weekend getaway', ref).dueAt, null);
+  assert.equal(parseTaskInput('Clean garage this weekend', ref).title, 'Clean garage');
+  assert.notEqual(parseTaskInput('Clean garage this weekend', ref).dueAt, null);
+}
 console.log('All NLP assertions passed.');

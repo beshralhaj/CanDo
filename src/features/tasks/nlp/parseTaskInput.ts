@@ -222,7 +222,7 @@ export function parseTaskInput(input: string, reference: Date = new Date()): Par
     tokens.push({ kind: 'date', text: match[0].trim() });
   }
 
-  const [result] = dueAt === null ? chrono.parse(text, reference, { forwardDate: true }) : [];
+  const result = dueAt === null ? pickDateResult(chrono.parse(text, reference, { forwardDate: true })) : undefined;
   if (result) {
     const start = result.start.date();
     const hasTime = result.start.isCertain('hour');
@@ -277,4 +277,14 @@ export function parseTaskInput(input: string, reference: Date = new Date()): Par
     listName,
     tokens,
   };
+}
+
+/**
+ * chrono reads a bare "weekend" as Saturday, which turns "Plan weekend trip sat 11am" into an all-day task titled
+ * "Plan trip sat 11am". "weekend" only counts as a date when it's anchored ("this weekend", "next weekend",
+ * "on the weekend"), and of what's left a result with a time wins over a date-only one.
+ */
+function pickDateResult(results: chrono.ParsedResult[]): chrono.ParsedResult | undefined {
+  const usable = results.filter((r) => !/^(?:the\s+)?weekend$/i.test(r.text.trim()));
+  return usable.find((r) => r.start.isCertain('hour')) ?? usable[0];
 }

@@ -43,7 +43,7 @@ export function UndoToast() {
           {current.message}
         </Text>
         <Pressable onPress={onUndo} hitSlop={12} accessibilityRole="button" accessibilityLabel="Undo">
-          <Text style={[styles.action, { color: theme.dark ? theme.colors.primary : theme.colors.accent }]}>UNDO</Text>
+          <Text style={[styles.action, { color: theme.dark ? theme.colors.toastText : theme.colors.accent }]}>UNDO</Text>
         </Pressable>
       </View>
     </View>
@@ -51,8 +51,11 @@ export function UndoToast() {
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: spacing.lg, right: spacing.lg },
+  // Centred and capped so it stays a toast on wide windows instead of a full-width bar over the side rail.
+  wrap: { position: 'absolute', left: spacing.lg, right: spacing.lg, alignItems: 'center' },
   toast: {
+    width: '100%',
+    maxWidth: 560,
     flexDirection: 'row',
     alignItems: 'center',
     borderRadius: radius.lg,
