@@ -5,6 +5,7 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 
 import { PromptModal } from '@/components/PromptModal';
 import { Card } from '@/components/ui/Card';
+import { contextMenu } from '@/components/ui/contextMenu';
 import { FloatingActions } from '@/components/ui/FloatingActions';
 import { IconButton } from '@/components/ui/IconButton';
 import { ListItem, type IconName } from '@/components/ui/ListItem';
@@ -99,6 +100,7 @@ export default function ListsScreen() {
       last={last}
       onPress={() => router.push({ pathname: '/list/[id]', params: { id: list.id } })}
       onLongPress={() => router.push({ pathname: '/list-form', params: { id: list.id } })}
+      {...contextMenu(() => router.push({ pathname: '/list-form', params: { id: list.id } }))}
       right={
         <IconButton
           icon="ellipsis-horizontal"
@@ -119,6 +121,7 @@ export default function ListsScreen() {
         key={`f-${folder.id}`}
         onPress={() => void mutate((db) => setFolderCollapsed(db, folder.id, !folder.isCollapsed))}
         onLongPress={() => openFolderMenu(folder)}
+        {...contextMenu(() => openFolderMenu(folder))}
         style={({ pressed }) => [styles.folder, pressed && { backgroundColor: c.fill }]}
         accessibilityRole="button"
         accessibilityState={{ expanded: !folder.isCollapsed }}
@@ -204,6 +207,7 @@ export default function ListsScreen() {
                   key={tag.id}
                   onPress={() => router.push({ pathname: '/tag/[id]', params: { id: tag.id } })}
                   onLongPress={() => router.push({ pathname: '/tag-form', params: { id: tag.id } })}
+                  {...contextMenu(() => router.push({ pathname: '/tag-form', params: { id: tag.id } }))}
                   style={({ pressed }) => [styles.tag, { backgroundColor: alpha(tag.color ?? c.primary, pressed ? 0.28 : 0.14) }]}
                   accessibilityRole="button"
                   accessibilityLabel={`Tag ${tag.name}, ${tag.openCount} open`}
@@ -244,6 +248,7 @@ export default function ListsScreen() {
                 value={count > 0 ? String(count) : undefined}
                 onPress={() => router.push({ pathname: '/custom/[id]', params: { id: l.id } })}
                 onLongPress={() => router.push({ pathname: '/smart-list-form', params: { id: l.id } })}
+                {...contextMenu(() => router.push({ pathname: '/smart-list-form', params: { id: l.id } }))}
                 accessibilityHint="Long press to edit its rules"
               />
             );

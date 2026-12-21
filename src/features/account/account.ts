@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { getRandomBytes } from 'expo-crypto';
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from '@/features/security/secureStore';
 import { create } from 'zustand';
 
 import { newId, type SQLiteDatabase } from '@/db/database';

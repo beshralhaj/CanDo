@@ -11,7 +11,7 @@ import { useMutation } from '@/hooks/useMutation';
 import { createHabit, getHabitDetail, habitDays, updateHabit, type HabitInput, type HabitSummary } from '@/features/habits/habitRepository';
 import { requestNotificationPermission } from '@/features/reminders/notifications';
 import type { Weekday } from '@/features/tasks/recurrence';
-import { alpha } from '@/theme/color';
+import { alpha, readableOn } from '@/theme/color';
 import { radius, spacing, SWATCHES, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
@@ -140,7 +140,7 @@ function HabitForm({ existing }: { existing: HabitSummary | null }) {
                 accessibilityState={{ checked: on }}
                 accessibilityLabel={d.key}
               >
-                <Text style={[typography.bodyStrong, { color: on ? c.onColor : c.textMuted }]}>{d.label}</Text>
+                <Text style={[typography.bodyStrong, { color: on ? readableOn(color) : c.textMuted }]}>{d.label}</Text>
               </Pressable>
             );
           })}

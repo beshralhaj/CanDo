@@ -113,7 +113,8 @@ export function RepeatEditor({ visible, rrule, anchor, onClose, onSave }: Props)
         <SegmentedControl segments={ENDS} value={end} onChange={setEnd} />
         {end === 'until' ? (
           <Chip
-            label={`📅 ${format(until, 'EEE, MMM d, yyyy')}`}
+            label={format(until, 'EEE, MMM d, yyyy')}
+            icon="calendar-outline"
             onPress={() => picker.open({ value: until, mode: 'date', title: 'Repeat until', minimumDate: new Date(anchor), onPick: (d) => setUntil(d) })}
           />
         ) : null}
@@ -126,9 +127,7 @@ export function RepeatEditor({ visible, rrule, anchor, onClose, onSave }: Props)
 
         <View style={[styles.summary, { backgroundColor: c.primarySoft }]}>
           <Text style={[typography.bodyStrong, { color: c.text }]}>{describeRRule(rule)}</Text>
-          <Text style={[typography.caption, { color: c.textMuted }]}>
-            Next: {[anchor, ...preview].map((t) => format(t, 'EEE MMM d')).join(' · ')}
-          </Text>
+          <Text style={[typography.caption, { color: c.textMuted }]}>Next: {[anchor, ...preview].map((t) => format(t, 'EEE MMM d')).join(' · ')}</Text>
         </View>
         <Button label="Save repeat" icon="checkmark" onPress={() => onSave(rule)} />
       </View>

@@ -1,4 +1,4 @@
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from '@/features/security/secureStore';
 import { create } from 'zustand';
 
 import { PROVIDER_ORDER, type AiProviderId } from './providers';

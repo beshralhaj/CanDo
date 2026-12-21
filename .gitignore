@@ -53,3 +53,8 @@ yarn-error.*
 google-services.json
 *.keystore
 credentials.json
+
+# Desktop (Tauri)
+/dist-desktop
+/src-tauri/target
+/src-tauri/gen

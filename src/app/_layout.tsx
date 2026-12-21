@@ -3,7 +3,7 @@ import { NavigationBar } from 'expo-navigation-bar';
 import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
 import { Suspense, useMemo } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -12,6 +12,7 @@ import { useLayout } from '@/hooks/useLayout';
 import { LockOverlay } from '@/components/LockOverlay';
 import { Logo } from '@/components/Logo';
 import { SyncPrompt } from '@/components/SyncPrompt';
+import { WebAlertHost } from '@/components/ui/WebAlert';
 import { UndoToast } from '@/components/UndoToast';
 import { migrateDbIfNeeded } from '@/db/database';
 import { DATABASE_NAME } from '@/db/schema';
@@ -100,6 +101,7 @@ function RootNavigator() {
           </Stack>
           <UndoToast />
           <SyncPrompt />
+          {Platform.OS === 'web' ? <WebAlertHost /> : null}
           <LockOverlay />
         </SQLiteProvider>
       </Suspense>

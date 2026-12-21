@@ -1,7 +1,10 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, Text, type StyleProp, type ViewStyle } from 'react-native';
 
-import { fontSize, radius, spacing } from '@/theme/tokens';
-import { alpha } from '@/theme/color';
+import type { IconName } from '@/components/ui/ListItem';
+
+import { borderWidth, fontSize, radius, size, spacing } from '@/theme/tokens';
+import { alpha, readableOn } from '@/theme/color';
 import { useTheme } from '@/theme/useTheme';
 
 interface ChipProps {
@@ -11,12 +14,15 @@ interface ChipProps {
   onPress?: () => void;
   onLongPress?: () => void;
   small?: boolean;
+  /** Leading line icon, drawn in the label colour. */
+  icon?: IconName;
   style?: StyleProp<ViewStyle>;
 }
 
-export function Chip({ label, color, selected = false, onPress, onLongPress, small = false, style }: ChipProps) {
+export function Chip({ label, color, selected = false, onPress, onLongPress, small = false, icon, style }: ChipProps) {
   const theme = useTheme();
   const tint = color ?? theme.colors.primary;
+  const fg = selected ? readableOn(tint) : tint;
   return (
     <Pressable
       onPress={onPress}
@@ -34,7 +40,8 @@ export function Chip({ label, color, selected = false, onPress, onLongPress, sma
         style,
       ]}
     >
-      <Text numberOfLines={1} style={[styles.label, small && styles.smallLabel, { color: selected ? theme.colors.onColor : tint }]}>
+      {icon ? <Ionicons name={icon} size={small ? size.icon.xs - 2 : size.icon.xs} color={fg} /> : null}
+      <Text numberOfLines={1} style={[styles.label, small && styles.smallLabel, { color: fg }]}>
         {label}
       </Text>
     </Pressable>
@@ -43,15 +50,18 @@ export function Chip({ label, color, selected = false, onPress, onLongPress, sma
 
 const styles = StyleSheet.create({
   chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
     paddingHorizontal: spacing.md,
-    paddingVertical: 6,
+    paddingVertical: spacing.xs + spacing.xxs,
     borderRadius: radius.pill,
-    borderWidth: 1,
+    borderWidth: borderWidth.card,
     marginRight: spacing.sm,
     marginBottom: spacing.sm,
     maxWidth: 220,
   },
-  small: { paddingHorizontal: 7, paddingVertical: 1, marginBottom: 0, marginRight: 4 },
+  small: { paddingHorizontal: spacing.sm - 1, paddingVertical: 1, marginBottom: 0, marginRight: spacing.xs, gap: spacing.xxs + 1 },
   label: { fontSize: fontSize.sm, fontWeight: '600' },
   smallLabel: { fontSize: fontSize.xs },
 });

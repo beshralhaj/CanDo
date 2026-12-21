@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { format } from 'date-fns';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useState } from 'react';
-import { Alert, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -129,28 +129,31 @@ export default function BackupScreen() {
         />
       </Card>
 
-      <Card padded>
-        <View style={styles.row}>
-          <View style={[styles.icon, { backgroundColor: alpha(c.accent, 0.14) }]}>
-            <Ionicons name="server-outline" size={22} color={c.accent} />
+      {/* The raw .db copy needs a real file path, which only the phone apps have. */}
+      {Platform.OS === 'web' ? null : (
+        <Card padded>
+          <View style={styles.row}>
+            <View style={[styles.icon, { backgroundColor: alpha(c.accent, 0.14) }]}>
+              <Ionicons name="server-outline" size={22} color={c.accent} />
+            </View>
+            <View style={styles.flex}>
+              <Text style={[typography.bodyStrong, { color: c.text }]}>Export database file (.db)</Text>
+              <Text style={[typography.caption, { color: c.textMuted }]}>
+                The raw SQLite database, for spreadsheets, scripts or DB Browser for SQLite. Export only — restore uses the JSON backup above.
+              </Text>
+            </View>
           </View>
-          <View style={styles.flex}>
-            <Text style={[typography.bodyStrong, { color: c.text }]}>Export database file (.db)</Text>
-            <Text style={[typography.caption, { color: c.textMuted }]}>
-              The raw SQLite database, for spreadsheets, scripts or DB Browser for SQLite. Export only — restore uses the JSON backup above.
-            </Text>
-          </View>
-        </View>
-        <Button
-          label="Export .db"
-          icon="code-download-outline"
-          variant="outline"
-          loading={busy === 'db'}
-          disabled={busy !== null}
-          onPress={() => void doExportDb()}
-          style={styles.btn}
-        />
-      </Card>
+          <Button
+            label="Export .db"
+            icon="code-download-outline"
+            variant="outline"
+            loading={busy === 'db'}
+            disabled={busy !== null}
+            onPress={() => void doExportDb()}
+            style={styles.btn}
+          />
+        </Card>
+      )}
 
       {last ? (
         <View style={[styles.note, { backgroundColor: alpha(c.success, 0.1) }]}>

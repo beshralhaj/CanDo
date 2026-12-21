@@ -1,3 +1,4 @@
+import { ANTHROPIC_BROWSER_HEADERS } from './browserHeaders';
 import { ANTHROPIC_VERSION, type AiProviderId } from './providers';
 
 export interface ChatMessage {
@@ -129,7 +130,11 @@ async function callAnthropic(req: ChatRequest): Promise<string> {
   // API version 2026-10-21: sampling params (temperature/top_p/top_k) are removed and must not be sent.
   const json = (await postJson(
     'https://api.anthropic.com/v1/messages',
-    { 'x-api-key': req.apiKey, 'anthropic-version': ANTHROPIC_VERSION },
+    {
+      'x-api-key': req.apiKey,
+      'anthropic-version': ANTHROPIC_VERSION,
+      ...ANTHROPIC_BROWSER_HEADERS,
+    },
     {
       model: req.model,
       max_tokens: req.maxTokens ?? 4096,

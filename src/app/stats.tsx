@@ -45,7 +45,7 @@ export default function StatsScreen() {
     <ScrollView contentContainerStyle={styles.content}>
       <View style={[styles.levelCard, { backgroundColor: c.primary }]}>
         <View style={styles.levelTop}>
-          <View style={[styles.levelBadge, { backgroundColor: c.onColorSoft }]}>
+          <View style={[styles.levelBadge, { backgroundColor: alpha(c.primaryText, 0.15) }]}>
             <Text style={[styles.levelNum, { color: c.primaryText }]}>{lvl.level}</Text>
           </View>
           <View style={styles.flex}>
@@ -55,7 +55,7 @@ export default function StatsScreen() {
             </Text>
           </View>
         </View>
-        <View style={[styles.xpTrack, { backgroundColor: c.onColorSoft }]}>
+        <View style={[styles.xpTrack, { backgroundColor: alpha(c.primaryText, 0.2) }]}>
           <View style={[styles.xpFill, { backgroundColor: c.primaryText, width: `${Math.round(lvl.progress * 100)}%` }]} />
         </View>
         <Text style={[styles.levelSub, { color: c.primaryText }]}>+{stats.xpThisWeek} XP this week · tasks, focus and habits all count</Text>

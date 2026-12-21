@@ -180,7 +180,8 @@ export default function AiSettingsScreen() {
         <View style={[styles.privacy, { backgroundColor: c.fill }]}>
           <Ionicons name="shield-checkmark-outline" size={16} color={c.success} />
           <Text style={[typography.caption, styles.flex, { color: c.textMuted }]}>
-            Stored only in the device keystore (expo-secure-store). Never written to the database, backups or logs, and never shown in full.
+            Stored only in this device’s secure keystore (Keychain, Android Keystore or the computer’s credential store). Never written to the database, backups
+            or logs, and never shown in full.
           </Text>
         </View>
       </Card>

@@ -73,11 +73,16 @@ function CountdownForm({ existing }: { existing: Countdown | null }) {
           placeholder="e.g. 2027-06-14, next friday 6pm, dec 25"
           autoCapitalize="none"
           error={when.trim() && !parsed ? 'Couldn’t read that date — try “2027-06-14” or “june 14”.' : null}
-          hint={parsed ? `${format(parsed.at, parsed.allDay ? 'EEEE, MMMM d, yyyy' : 'EEEE, MMMM d, yyyy · HH:mm')} — ${preview?.label ?? ''}` : 'Type a date in plain words or YYYY-MM-DD.'}
+          hint={
+            parsed
+              ? `${format(parsed.at, parsed.allDay ? 'EEEE, MMMM d, yyyy' : 'EEEE, MMMM d, yyyy · HH:mm')} — ${preview?.label ?? ''}`
+              : 'Type a date in plain words or YYYY-MM-DD.'
+          }
         />
         <View style={styles.wrap}>
           <Chip
-            label="📅 Pick date"
+            label="Pick date"
+            icon="calendar-outline"
             small
             onPress={() =>
               picker.open({
@@ -89,7 +94,8 @@ function CountdownForm({ existing }: { existing: Countdown | null }) {
             }
           />
           <Chip
-            label="🕐 With time"
+            label="With time"
+            icon="time-outline"
             small
             onPress={() =>
               picker.open({
@@ -107,12 +113,28 @@ function CountdownForm({ existing }: { existing: Countdown | null }) {
         <Text style={[typography.overline, { color: c.textMuted }]}>Colour</Text>
         <View style={styles.wrap}>
           {SWATCHES.map((s) => (
-            <Pressable key={s} onPress={() => setColor(s)} style={[styles.swatch, { backgroundColor: s, borderColor: color === s ? c.text : 'transparent' }]} accessibilityLabel={`Colour ${s}`} accessibilityState={{ selected: color === s }} />
+            <Pressable
+              key={s}
+              onPress={() => setColor(s)}
+              style={[styles.swatch, { backgroundColor: s, borderColor: color === s ? c.text : 'transparent' }]}
+              accessibilityLabel={`Colour ${s}`}
+              accessibilityState={{ selected: color === s }}
+            />
           ))}
         </View>
         <Card>
-          <ListItem title="Repeat every year" subtitle="Birthdays and anniversaries" icon="repeat" right={<ThemedSwitch value={yearly} onValueChange={setYearly} accessibilityLabel="Repeat every year" />} />
-          <ListItem title="Pin to Today" icon="pin-outline" last right={<ThemedSwitch value={pinned} onValueChange={setPinned} accessibilityLabel="Pin to Today" />} />
+          <ListItem
+            title="Repeat every year"
+            subtitle="Birthdays and anniversaries"
+            icon="repeat"
+            right={<ThemedSwitch value={yearly} onValueChange={setYearly} accessibilityLabel="Repeat every year" />}
+          />
+          <ListItem
+            title="Pin to Today"
+            icon="pin-outline"
+            last
+            right={<ThemedSwitch value={pinned} onValueChange={setPinned} accessibilityLabel="Pin to Today" />}
+          />
         </Card>
         <Button label={existing ? 'Save changes' : 'Create countdown'} icon="checkmark" onPress={() => void save()} disabled={!title.trim() || !parsed} />
         {existing ? <Button label="Delete" variant="ghost" onPress={remove} /> : null}

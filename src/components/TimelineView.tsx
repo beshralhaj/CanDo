@@ -4,7 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import type { TaskListItem } from '@/features/tasks/types';
-import { alpha } from '@/theme/color';
+import { alpha, readableOn } from '@/theme/color';
 import { radius, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
@@ -125,7 +125,7 @@ export function TimelineView({ tasks, showUnscheduled = true, header }: Timeline
                       accessibilityLabel={`${t.title}, ${format(span.start, 'MMM d')} to ${format(span.end - 1, 'MMM d')}`}
                     >
                       {w > 60 ? (
-                        <Text style={[styles.barText, { color: c.onColor }]} numberOfLines={1}>
+                        <Text style={[styles.barText, { color: t.status === 1 ? c.text : readableOn(tint) }]} numberOfLines={1}>
                           {t.title}
                         </Text>
                       ) : null}

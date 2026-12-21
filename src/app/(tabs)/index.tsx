@@ -15,7 +15,7 @@ import { getCountdowns, nextTarget, remaining, type Countdown } from '@/features
 import { getFocusSummary } from '@/features/focus/focusRepository';
 import { getHabitSummaries, tapHabitToday, type HabitSummary } from '@/features/habits/habitRepository';
 import { getSmartListTasks, queryTaskItems } from '@/features/tasks/taskRepository';
-import { alpha } from '@/theme/color';
+import { alpha, readableOn } from '@/theme/color';
 import { borderWidth, radius, size, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
@@ -144,14 +144,14 @@ function HabitChip({ habit, onTap }: { habit: HabitSummary; onTap: () => void })
       accessibilityHint="Tap to check in, long press for details"
       style={({ pressed }) => [styles.chip, { backgroundColor: done ? tint : c.surface, borderColor: done ? tint : c.border }, pressed && styles.pressed]}
     >
-      <View style={[styles.chipIcon, { backgroundColor: done ? c.onColorSoft : alpha(tint, 0.14) }]}>
-        <Ionicons name={done ? 'checkmark' : ((habit.icon ?? 'leaf-outline') as 'leaf-outline')} size={size.icon.sm} color={done ? c.onColor : tint} />
+      <View style={[styles.chipIcon, { backgroundColor: done ? alpha(readableOn(tint), 0.22) : alpha(tint, 0.14) }]}>
+        <Ionicons name={done ? 'checkmark' : ((habit.icon ?? 'leaf-outline') as 'leaf-outline')} size={size.icon.sm} color={done ? readableOn(tint) : tint} />
       </View>
       <View>
-        <Text style={[typography.callout, { color: done ? c.onColor : c.text, fontWeight: '600' }]} numberOfLines={1}>
+        <Text style={[typography.callout, { color: done ? readableOn(tint) : c.text, fontWeight: '600' }]} numberOfLines={1}>
           {habit.name}
         </Text>
-        <Text style={[typography.caption, { color: done ? c.onColorMuted : c.textMuted }]}>
+        <Text style={[typography.caption, { color: done ? alpha(readableOn(tint), 0.85) : c.textMuted }]}>
           {label}
           {habit.currentStreak > 0 ? ` · 🔥 ${habit.currentStreak}` : ''}
         </Text>

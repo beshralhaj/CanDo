@@ -36,7 +36,7 @@ const SETUP_STEPS = [
 
 const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
-/** CanDo account: email + password, end-to-end encrypted sync across phones and tablets. */
+/** CanDo account: email + password, end-to-end encrypted sync across devices. */
 export default function AccountScreen() {
   const c = useTheme().colors;
   const params = useLocalSearchParams<{ access_token?: string; refresh_token?: string; type?: string; error_description?: string }>();
@@ -110,7 +110,7 @@ export default function AccountScreen() {
   const forgot = () =>
     Alert.alert(
       'Reset your password?',
-      'Your synced data is locked with your password, so resetting it deletes the copy on the server. Your tasks stay on your phones and upload again when each one signs in.',
+      'Your synced data is locked with your password, so resetting it deletes the copy on the server. Your tasks stay on your devices and upload again when each one signs in.',
       [
         { text: 'Cancel', style: 'cancel' },
         {
@@ -119,7 +119,7 @@ export default function AccountScreen() {
             void run('forgot', async () => {
               if (!formEmail.includes('@')) throw new Error('Enter your email address first.');
               await requestPasswordReset(formEmail);
-              setNotice('If there’s an account for this email, a reset link is on its way. Open it on this phone.');
+              setNotice('If there’s an account for this email, a reset link is on its way. Open it on this device.');
             }),
         },
       ],
@@ -135,7 +135,7 @@ export default function AccountScreen() {
       setPassword('');
       setPassword2('');
       router.setParams({ access_token: undefined, refresh_token: undefined, type: undefined });
-      setNotice('New password set. Your tasks on this phone are uploading now.');
+      setNotice('New password set. Your tasks on this device are uploading now.');
       void runSync();
     });
 
@@ -153,7 +153,7 @@ export default function AccountScreen() {
     });
 
   const confirmSignOut = () =>
-    Alert.alert('Sign out?', 'Syncing stops on this phone. Your tasks stay here.', [
+    Alert.alert('Sign out?', 'Syncing stops on this device. Your tasks stay here.', [
       { text: 'Cancel', style: 'cancel' },
       { text: 'Sign out', style: 'destructive', onPress: () => void run('signout', signOut) },
     ]);
@@ -161,7 +161,7 @@ export default function AccountScreen() {
   const confirmDelete = () =>
     Alert.alert(
       'Delete your account?',
-      'Deletes the account and every synced copy from the server. Tasks on your phones are not touched. This can’t be undone.',
+      'Deletes the account and every synced copy from the server. Tasks on your devices are not touched. This can’t be undone.',
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Delete account', style: 'destructive', onPress: () => void run('delete', deleteAccount) },
@@ -220,7 +220,7 @@ export default function AccountScreen() {
         <Card padded style={styles.gap}>
           <Text style={[typography.headline, { color: c.text }]}>Set a new password</Text>
           <Text style={[typography.callout, { color: c.textMuted }]}>
-            The synced copy locked with your old password will be deleted, and this phone uploads its tasks again. Your other devices will ask you to sign in.
+            The synced copy locked with your old password will be deleted, and this device uploads its tasks again. Your other devices will ask you to sign in.
           </Text>
           {passwordFields(true, 'New password')}
           {banner(error, 'error')}
@@ -237,8 +237,8 @@ export default function AccountScreen() {
         <Card padded style={styles.gap}>
           <Text style={[typography.headline, { color: c.text }]}>{mode === 'signin' ? 'Sign in to sync' : 'Create a CanDo account'}</Text>
           <Text style={[typography.callout, { color: c.textMuted }]}>
-            Your tasks sync between your phones and tablets. They’re encrypted on this phone with your password before upload, so nobody else can read them, not
-            even the server.
+            Your tasks sync between your phones, tablets and computers. They’re encrypted on this device with your password before upload, so nobody else can
+            read them, not even the server.
           </Text>
           <TextField
             label="Email"
@@ -265,7 +265,7 @@ export default function AccountScreen() {
         </Card>
         {mode === 'signup' ? (
           <Text style={[typography.caption, { color: c.textFaint }]}>
-            Choose a password you’ll remember. Because of the encryption, a forgotten password means the synced copy starts over (your phones keep their tasks).
+            Choose a password you’ll remember. Because of the encryption, a forgotten password means the synced copy starts over (your devices keep their tasks).
           </Text>
         ) : null}
         {busy === 'form' ? <Text style={[typography.caption, { color: c.textFaint }]}>Securing your password… this takes a few seconds.</Text> : null}
@@ -283,7 +283,7 @@ export default function AccountScreen() {
             {email}
           </Text>
         </View>
-        <Text style={[typography.caption, { color: c.textMuted }]}>Sign in with the same email on your other phones and tablets.</Text>
+        <Text style={[typography.caption, { color: c.textMuted }]}>Sign in with the same email on your other phones, tablets and computers.</Text>
         <Button label="Sign out" variant="outline" small loading={busy === 'signout'} onPress={confirmSignOut} />
       </Card>
 

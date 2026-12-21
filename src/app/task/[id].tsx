@@ -137,8 +137,7 @@ function TaskEditor({ task, ancestors, subtasks, checklist, tags, comments, acti
     }
   };
 
-  const setDue = (dueAt: number | null, isAllDay = true, startAt: number | null = null) =>
-    save({ dueAt, isAllDay, startAt });
+  const setDue = (dueAt: number | null, isAllDay = true, startAt: number | null = null) => save({ dueAt, isAllDay, startAt });
 
   const pickDue = (mode: 'date' | 'datetime') => {
     const base = task.dueAt !== null ? new Date(task.dueAt) : new Date();
@@ -267,13 +266,7 @@ function TaskEditor({ task, ancestors, subtasks, checklist, tags, comments, acti
         <Section title="Priority">
           <View style={styles.wrapRow}>
             {PRIORITIES.map((p) => (
-              <Chip
-                key={p}
-                label={PRIORITY_LABELS[p]}
-                color={theme.priority[p]}
-                selected={task.priority === p}
-                onPress={() => void save({ priority: p })}
-              />
+              <Chip key={p} label={PRIORITY_LABELS[p]} color={theme.priority[p]} selected={task.priority === p} onPress={() => void save({ priority: p })} />
             ))}
           </View>
         </Section>
@@ -288,8 +281,8 @@ function TaskEditor({ task, ancestors, subtasks, checklist, tags, comments, acti
                 onPress={() => void setDue(d.value)}
               />
             ))}
-            <Chip label="📅 Pick date" onPress={() => pickDue('date')} />
-            <Chip label="🕐 Pick time" selected={task.dueAt !== null && !task.isAllDay} onPress={() => pickDue('datetime')} />
+            <Chip label="Pick date" icon="calendar-outline" onPress={() => pickDue('date')} />
+            <Chip label="Pick time" icon="time-outline" selected={task.dueAt !== null && !task.isAllDay} onPress={() => pickDue('datetime')} />
           </View>
           <TextInput
             value={dateText}
@@ -307,7 +300,11 @@ function TaskEditor({ task, ancestors, subtasks, checklist, tags, comments, acti
             {REPEAT_PRESETS.map((r) => (
               <Chip key={r.label} label={r.label} selected={task.rrule === r.rrule} onPress={() => void save({ rrule: r.rrule })} />
             ))}
-            <Chip label="Custom…" selected={task.rrule !== null && !REPEAT_PRESETS.some((r) => r.rrule === task.rrule)} onPress={() => setEditingRepeat(true)} />
+            <Chip
+              label="Custom…"
+              selected={task.rrule !== null && !REPEAT_PRESETS.some((r) => r.rrule === task.rrule)}
+              onPress={() => setEditingRepeat(true)}
+            />
           </View>
           {repeatLabel ? <Text style={[styles.repeatHint, { color: c.textMuted }]}>{repeatLabel}</Text> : null}
           {editingRepeat ? (
@@ -334,13 +331,10 @@ function TaskEditor({ task, ancestors, subtasks, checklist, tags, comments, acti
               <Ionicons name="remove-circle-outline" size={28} color={c.primary} />
             </Pressable>
             <Text style={[styles.stepperValue, { color: c.text }]}>
-              {task.estimatedPomodoros} 🍅 <Text style={{ color: c.textFaint }}>· {task.actualPomodoros} done</Text>
+              {task.estimatedPomodoros} {task.estimatedPomodoros === 1 ? 'pomodoro' : 'pomodoros'}{' '}
+              <Text style={{ color: c.textFaint }}>· {task.actualPomodoros} done</Text>
             </Text>
-            <Pressable
-              onPress={() => void save({ estimatedPomodoros: task.estimatedPomodoros + 1 })}
-              hitSlop={8}
-              accessibilityLabel="More pomodoros"
-            >
+            <Pressable onPress={() => void save({ estimatedPomodoros: task.estimatedPomodoros + 1 })} hitSlop={8} accessibilityLabel="More pomodoros">
               <Ionicons name="add-circle-outline" size={28} color={c.primary} />
             </Pressable>
           </View>
@@ -411,12 +405,7 @@ function TaskEditor({ task, ancestors, subtasks, checklist, tags, comments, acti
         <Section title={`Checklist${checklist.length ? ` · ${checklist.filter((i) => i.isDone).length}/${checklist.length}` : ''}`}>
           {checklist.map((item) => (
             <View key={item.id} style={styles.checkRow}>
-              <Checkbox
-                round
-                size={20}
-                checked={item.isDone}
-                onToggle={() => void mutate((db) => setChecklistItemDone(db, item.id, !item.isDone))}
-              />
+              <Checkbox round size={20} checked={item.isDone} onToggle={() => void mutate((db) => setChecklistItemDone(db, item.id, !item.isDone))} />
               <TextInput
                 defaultValue={item.title}
                 onEndEditing={(e) => void mutate((db) => renameChecklistItem(db, item.id, e.nativeEvent.text))}
@@ -445,11 +434,7 @@ function TaskEditor({ task, ancestors, subtasks, checklist, tags, comments, acti
 
         <Section title={`Subtasks${subtasks.length ? ` · ${subtasks.filter((s) => s.status === 1).length}/${subtasks.length}` : ''}`}>
           {subtasks.map((sub) => (
-            <Pressable
-              key={sub.id}
-              onPress={() => router.push({ pathname: '/task/[id]', params: { id: sub.id } })}
-              style={styles.checkRow}
-            >
+            <Pressable key={sub.id} onPress={() => router.push({ pathname: '/task/[id]', params: { id: sub.id } })} style={styles.checkRow}>
               <Checkbox
                 size={20}
                 priority={sub.priority}
@@ -605,7 +590,14 @@ const styles = StyleSheet.create({
   sectionTitle: { fontSize: fontSize.sm, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
   sectionAction: { fontSize: fontSize.sm, fontWeight: '700' },
   wrapRow: { flexDirection: 'row', flexWrap: 'wrap' },
-  input: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm + 2, fontSize: fontSize.md, marginTop: spacing.xs },
+  input: {
+    borderWidth: 1,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm + 2,
+    fontSize: fontSize.md,
+    marginTop: spacing.xs,
+  },
   notes: { minHeight: 140 },
   notesPreview: { borderWidth: 1, borderRadius: radius.md, padding: spacing.md, minHeight: 60 },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },

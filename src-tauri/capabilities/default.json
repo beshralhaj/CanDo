@@ -1,0 +1,19 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "The main CanDo window, served from its fixed localhost port.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "allow-secret-get",
+    "allow-secret-set",
+    "allow-secret-delete"
+  ],
+  "remote": {
+    "urls": [
+      "http://localhost:47821"
+    ]
+  }
+}

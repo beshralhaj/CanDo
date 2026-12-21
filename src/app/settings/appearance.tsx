@@ -8,6 +8,7 @@ import { SectionHeader } from '@/components/ui/SectionHeader';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useThemeStore } from '@/stores/themeStore';
 import { getTheme, THEME_PRESETS } from '@/theme/presets';
+import { readableOn } from '@/theme/color';
 import { borderWidth, radius, size, spacing, type Theme, typography } from '@/theme/tokens';
 import { resolveMode, useTheme } from '@/theme/useTheme';
 
@@ -106,7 +107,7 @@ function Preview({ theme }: { theme: Theme }) {
           <Text style={[typography.caption, { color: c.primary, fontWeight: '700' }]}>Soft</Text>
         </View>
         <View style={[styles.btn, { backgroundColor: c.accent }]}>
-          <Text style={[typography.caption, { color: c.onColor, fontWeight: '700' }]}>Accent</Text>
+          <Text style={[typography.caption, { color: readableOn(c.accent), fontWeight: '700' }]}>Accent</Text>
         </View>
         <View style={styles.flex} />
         <View style={[styles.fab, { backgroundColor: c.primary }]}>

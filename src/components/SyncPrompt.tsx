@@ -65,8 +65,8 @@ export function SyncPrompt() {
           Log in to sync?
         </Text>
         <Text style={[typography.callout, styles.center, { color: c.textMuted }]}>
-          A free CanDo account keeps your tasks backed up and in sync on your other phones and tablets, end-to-end encrypted. It’s optional: CanDo works fully
-          offline without one.
+          A free CanDo account keeps your tasks backed up and in sync on your other phones, tablets and computers, end-to-end encrypted. It’s optional: CanDo
+          works fully offline without one.
         </Text>
         <View style={styles.buttons}>
           <Button label="Log in or sign up" icon="person-circle-outline" onPress={() => close(true)} />

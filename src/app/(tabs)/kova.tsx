@@ -110,6 +110,8 @@ export default function KovaScreen() {
 
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [input, setInput] = useState('');
+  // Web (desktop): a textarea doesn't grow by itself, so track its content height.
+  const [webInputHeight, setWebInputHeight] = useState<number>(size.tap);
   const voice = useVoiceCapture((spoken) => setInput((t) => (t.trim() ? `${t.trim()} ${spoken}` : spoken)));
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<{ title: string; message: string; settings: boolean; retryText: string } | null>(null);
@@ -311,9 +313,22 @@ export default function KovaScreen() {
             placeholder={voice.listening ? 'Listening…' : canChat ? 'Ask Kova anything…' : 'Type a task to add…'}
             placeholderTextColor={c.textFaint}
             multiline
-            style={[typography.body, styles.input, { color: c.text }]}
+            style={[typography.body, styles.input, { color: c.text }, Platform.OS === 'web' && { height: Math.min(styles.input.maxHeight, webInputHeight) }]}
             accessibilityLabel="Message Kova"
             maxLength={4000}
+            {...(Platform.OS === 'web'
+              ? {
+                  rows: 1,
+                  onContentSizeChange: (e: { nativeEvent: { contentSize: { height: number } } }) =>
+                    setWebInputHeight(Math.max(size.tap, e.nativeEvent.contentSize.height)),
+                  // Desktop chat convention: Enter sends, Shift+Enter adds a line.
+                  onKeyPress: (e: { nativeEvent: { key: string; shiftKey?: boolean }; preventDefault: () => void }) => {
+                    if (e.nativeEvent.key !== 'Enter' || e.nativeEvent.shiftKey) return;
+                    e.preventDefault();
+                    if (input.trim() && !sending) void send(input);
+                  },
+                }
+              : {})}
           />
           <Pressable
             onPress={() => {

@@ -26,6 +26,7 @@ import {
 } from '@/features/smartlists/customSmartLists';
 import { getAllTags } from '@/features/tasks/taskDetailsRepository';
 import { PRIORITIES, PRIORITY_LABELS, type Priority, type Tag } from '@/features/tasks/types';
+import { readableOn } from '@/theme/color';
 import { spacing, SWATCHES, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
@@ -116,7 +117,7 @@ function SmartListForm({ existing, lists, tags }: { existing: CustomSmartList | 
               accessibilityLabel={`Icon ${i}`}
               accessibilityState={{ selected: icon === i }}
             >
-              <Ionicons name={i} size={18} color={icon === i ? c.onColor : c.textMuted} />
+              <Ionicons name={i} size={18} color={icon === i ? readableOn(color) : c.textMuted} />
             </Pressable>
           ))}
         </View>

@@ -42,6 +42,8 @@ export default function TabsLayout() {
         tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.textFaint,
         tabBarLabelStyle: styles.label,
+        // Rail items: tight side padding so longer labels such as "Calendar" fit.
+        tabBarItemStyle: layout.rail ? { paddingHorizontal: spacing.xxs } : undefined,
         tabBarStyle: layout.rail
           ? {
               backgroundColor: c.tabBar,
@@ -100,7 +102,8 @@ export default function TabsLayout() {
   );
 }
 
-const RAIL_WIDTH = 88;
+/** Wide enough for the longest label ("Calendar") inside the material rail's own padding. */
+const RAIL_WIDTH = 104;
 
 const styles = StyleSheet.create({
   label: { ...typography.label, marginBottom: spacing.xxs },

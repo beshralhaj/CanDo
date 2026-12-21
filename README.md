@@ -6,19 +6,21 @@
 
 **Tasks, habits, focus and an AI planner — offline-first, open source, no paywalls.**
 
-v0.4.1 · Android &amp; iPhone · MIT
+v0.5.0 · Android · iPhone · Windows · macOS · Linux · MIT
 
 <a href="https://github.com/beshralhaj/CanDo/releases/latest"><img src="https://img.shields.io/badge/DOWNLOAD-2C3E50?style=for-the-badge" alt="Download"></a>
 <a href="https://github.com/beshralhaj/CanDo/releases"><img src="https://img.shields.io/badge/ALL_RELEASES-34495E?style=for-the-badge" alt="All releases"></a>
 <a href="#install-on-android"><img src="https://img.shields.io/badge/INSTALL_ON_ANDROID-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Install on Android"></a>
 <a href="#install-on-iphone-or-ipad"><img src="https://img.shields.io/badge/INSTALL_ON_IPHONE-000000?style=for-the-badge&logo=apple&logoColor=white" alt="Install on iPhone or iPad"></a>
+<a href="#install-on-windows-macos-or-linux"><img src="https://img.shields.io/badge/WINDOWS_·_MAC_·_LINUX-0078D4?style=for-the-badge" alt="Install on Windows, macOS or Linux"></a>
+<a href="https://www.instagram.com/can.do.app/"><img src="https://img.shields.io/badge/@CAN.DO.APP-E4405F?style=for-the-badge&logo=instagram&logoColor=white" alt="Follow CanDo on Instagram"></a>
 <a href="#build-an-installable-apk"><img src="https://img.shields.io/badge/BUILD_FROM_SOURCE-5D6D7E?style=for-the-badge" alt="Build from source"></a>
 
 <a href="PLAN.md">Roadmap</a> · <a href="CONTRIBUTING.md">Contributing</a>
 
 </div>
 
-CanDo is an open-source, offline-first productivity app for Android and iPhone/iPad built with React Native (Expo) and SQLite. It features unlimited folders, nested subtasks, Pomodoro timers, habit tracking, calendar views, and local-first privacy with zero artificial paywalls. **Kova**, the built-in AI planning assistant, uses your own API key.
+CanDo is an open-source, offline-first productivity app for Android, iPhone/iPad, Windows, macOS and Linux, built with React Native (Expo) and SQLite. It features unlimited folders, nested subtasks, Pomodoro timers, habit tracking, calendar views, and local-first privacy with zero artificial paywalls. **Kova**, the built-in AI planning assistant, uses your own API key.
 
 > [!NOTE]
 > **Kova's AI doesn't work out of the box.** CanDo has no AI server of its own, so Kova needs an API key from Google Gemini, OpenAI or Anthropic that you add yourself ([setup steps](#set-up-kova-bring-your-own-key)). Gemini has a free tier. Everything else in CanDo works fully without a key, and without one Kova still turns what you type into tasks.
@@ -81,6 +83,20 @@ With a free Apple ID the app must be refreshed every **7 days** (AltStore/SideSt
 On iPhone everything works except the Android-only parts: home-screen widgets and Google Calendar sign-in (use a calendar's secret iCal link under Settings → Calendar subscriptions instead). Account sync works between iPhone and Android.
 
 The `.ipa` is built by the **iOS build** workflow in GitHub Actions (Actions → iOS build → Run workflow) on a free GitHub-hosted Mac, unsigned.
+
+## Install on Windows, macOS or Linux
+
+Download the file for your computer from the [latest release](https://github.com/beshralhaj/CanDo/releases/latest):
+
+| System | File | How to install |
+| --- | --- | --- |
+| **Windows** 10/11 | `CanDo-v…-windows-setup.exe` | Run it. Windows may show **"Windows protected your PC"** because the app isn't code-signed: click **More info → Run anyway**. |
+| **macOS** 11+ (Apple Silicon & Intel) | `CanDo-v…-macos.dmg` | Open it and drag CanDo to Applications. The first time, macOS blocks it because it isn't notarized: open **System Settings → Privacy & Security** and click **Open Anyway**. |
+| **Linux** | `CanDo-v…-linux.AppImage` or `.deb` | AppImage: `chmod +x` it and run it. Debian/Ubuntu: `sudo apt install ./CanDo-v…-linux.deb`. |
+
+The desktop app is the same CanDo in a native window ([Tauri](https://tauri.app)), with its own local database. API keys, your sync session and the app-lock PIN are kept in the system keychain (Keychain, Windows Credential Manager, or the Secret Service on Linux). Sign in to the same account to sync with your phone. Phone-only parts aren't there: widgets, place reminders, Google Calendar sign-in (use a calendar's iCal link instead), fingerprint / Face ID unlock and haptics.
+
+The desktop files are built by the **Desktop build** workflow in GitHub Actions on free GitHub-hosted Windows, Mac and Linux machines. To build one yourself you need [Rust](https://rustup.rs) and Node; then run `npm run desktop:build`.
 
 ## Run it in Expo Go
 

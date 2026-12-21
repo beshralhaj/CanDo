@@ -12,7 +12,7 @@ import { useDbQuery } from '@/hooks/useDbQuery';
 import { useMutation } from '@/hooks/useMutation';
 import { statusColor } from '@/components/habits/statusColor';
 import { getHabitSummaries, tapHabitToday, type HabitSummary } from '@/features/habits/habitRepository';
-import { alpha } from '@/theme/color';
+import { alpha, readableOn } from '@/theme/color';
 import { radius, spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
 
@@ -110,7 +110,7 @@ function HabitCard({ habit }: { habit: HabitSummary }) {
                 {count}/{habit.goalPerDay}
               </Text>
             ) : (
-              <Ionicons name="checkmark" size={22} color={done ? c.onColor : tint} />
+              <Ionicons name="checkmark" size={22} color={done ? readableOn(tint) : tint} />
             )}
           </Pressable>
         ) : null}

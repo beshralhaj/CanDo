@@ -15,7 +15,7 @@ import type { Priority } from '../types';
  *   ~list           target list by name
  *   !high !med !low !none, !3 !2 !1 !0, !!! !!     priority
  *   every day|week|month|year, daily, weekly, every 2 weeks, every other month,
- *   every weekday, every mon, wed and fri           recurrence (RRULE)
+ *   every weekday, every mon, wed and fri, every tue thu   recurrence (RRULE)
  *   for 30m | for 1.5 hours                         duration
  *   3 pomodoros | 🍅3                               estimated pomodoros
  *   anything chrono-node understands                due date / time / range
@@ -42,17 +42,33 @@ export interface ParsedTaskInput {
 }
 
 const PRIORITY_WORDS: Record<string, Priority> = {
-  high: 3, hi: 3, h: 3, '3': 3,
-  medium: 2, med: 2, m: 2, '2': 2,
-  low: 1, lo: 1, l: 1, '1': 1,
-  none: 0, no: 0, '0': 0,
+  high: 3,
+  hi: 3,
+  h: 3,
+  '3': 3,
+  medium: 2,
+  med: 2,
+  m: 2,
+  '2': 2,
+  low: 1,
+  lo: 1,
+  l: 1,
+  '1': 1,
+  none: 0,
+  no: 0,
+  '0': 0,
 };
 
-const DAY_PATTERN =
-  '(?:mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)';
+const DAY_PATTERN = '(?:mon(?:day)?|tue(?:s(?:day)?)?|wed(?:nesday)?|thu(?:r(?:s(?:day)?)?)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)';
 
 const DAY_TO_RRULE: Record<string, Weekday> = {
-  mon: 'MO', tue: 'TU', wed: 'WE', thu: 'TH', fri: 'FR', sat: 'SA', sun: 'SU',
+  mon: 'MO',
+  tue: 'TU',
+  wed: 'WE',
+  thu: 'TH',
+  fri: 'FR',
+  sat: 'SA',
+  sun: 'SU',
 };
 
 const UNIT_TO_FREQ = { day: 'DAILY', week: 'WEEKLY', month: 'MONTHLY', year: 'YEARLY' } as const;
@@ -88,10 +104,7 @@ function parseRepeat(input: string): [RepeatMatch | null, string, string | null]
     return [{ rrule: buildRRule({ freq: 'WEEKLY', byDay: [...WEEKDAY_SET] }), byDay: [...WEEKDAY_SET] }, rest, match[0]];
   }
 
-  const dayList = new RegExp(
-    `\\bevery\\s+(other\\s+)?(${DAY_PATTERN}(?:\\s*(?:,|and|&)\\s*${DAY_PATTERN})*)\\b`,
-    'i',
-  );
+  const dayList = new RegExp(`\\bevery\\s+(other\\s+)?(${DAY_PATTERN}(?:(?:\\s*(?:,|and|&|/)\\s*|\\s+)${DAY_PATTERN})*)\\b`, 'i');
   [match, rest] = extract(input, dayList);
   if (match) {
     const days = (match[2].toLowerCase().match(new RegExp(DAY_PATTERN, 'gi')) ?? [])
@@ -175,10 +188,7 @@ export function parseTaskInput(input: string, reference: Date = new Date()): Par
 
   // Duration
   let durationMin: number | null = null;
-  [match, text] = extract(
-    text,
-    /\bfor\s+(\d+(?:\.\d+)?)\s*(h|hr|hrs|hours?|m|mins?|minutes?)\b/i,
-  );
+  [match, text] = extract(text, /\bfor\s+(\d+(?:\.\d+)?)\s*(h|hr|hrs|hours?|m|mins?|minutes?)\b/i);
   if (match) {
     const amount = Number.parseFloat(match[1]);
     durationMin = Math.round(match[2].toLowerCase().startsWith('h') ? amount * 60 : amount);

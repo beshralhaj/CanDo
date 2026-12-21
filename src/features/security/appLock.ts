@@ -1,6 +1,6 @@
 import { CryptoDigestAlgorithm, digestStringAsync, getRandomBytes } from 'expo-crypto';
 import * as LocalAuthentication from 'expo-local-authentication';
-import * as SecureStore from 'expo-secure-store';
+import * as SecureStore from '@/features/security/secureStore';
 import { create } from 'zustand';
 
 import { getPreference, setPreference } from '@/db/preferences';

@@ -8,6 +8,7 @@ import { useTheme } from '@/theme/useTheme';
 
 import { Button } from './Button';
 import { Sheet } from './Sheet';
+import { WebDateInput } from './WebDateInput';
 
 export type PickMode = 'date' | 'time' | 'datetime';
 
@@ -28,6 +29,7 @@ const firstDay = () => getPreference('weekStartsOn');
  * Native date / time picker that works in Expo Go and in builds.
  * Android: the system Material dialogs (date, then time for `datetime`).
  * iOS: an inline picker inside a bottom sheet with a Done button.
+ * Web (desktop app): the browser's date / time input inside the same sheet.
  *
  * Usage: `const picker = useDateTimePicker(); picker.open({...})` and render `{picker.element}`.
  */
@@ -110,15 +112,19 @@ function IosPickerSheet({
   return (
     <Sheet visible title={request.title ?? 'Pick a date'} onClose={onClose}>
       <View style={styles.body}>
-        <RNDateTimePicker
-          value={draft}
-          mode={request.mode}
-          display={request.mode === 'time' ? 'spinner' : 'inline'}
-          minimumDate={request.minimumDate}
-          accentColor={theme.colors.primary}
-          themeVariant={theme.dark ? 'dark' : 'light'}
-          onValueChange={(_e, d) => onDraft(d)}
-        />
+        {Platform.OS === 'web' ? (
+          <WebDateInput mode={request.mode} value={draft} minimumDate={request.minimumDate} onChange={onDraft} />
+        ) : (
+          <RNDateTimePicker
+            value={draft}
+            mode={request.mode}
+            display={request.mode === 'time' ? 'spinner' : 'inline'}
+            minimumDate={request.minimumDate}
+            accentColor={theme.colors.primary}
+            themeVariant={theme.dark ? 'dark' : 'light'}
+            onValueChange={(_e, d) => onDraft(d)}
+          />
+        )}
         <Button label="Done" onPress={onDone} />
       </View>
     </Sheet>

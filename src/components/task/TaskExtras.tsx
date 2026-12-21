@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { format } from 'date-fns';
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Chip } from '@/components/Chip';
 import { Button } from '@/components/ui/Button';
@@ -252,54 +252,59 @@ export function TaskExtras({ task, checklist }: { task: Task; checklist: Checkli
         ) : null}
       </Section>
 
-      <Section title="Voice notes">
-        <AudioNotes taskId={task.id} />
-      </Section>
+      {/* Voice notes and attachments keep files on the phone; the desktop app leaves them out. */}
+      {Platform.OS === 'web' ? null : (
+        <>
+          <Section title="Voice notes">
+            <AudioNotes taskId={task.id} />
+          </Section>
 
-      <Section
-        title={`Attachments${attachments.length ? ` · ${attachments.length}` : ''}`}
-        action={
-          <Pressable onPress={() => void attach()} disabled={attaching} hitSlop={10} accessibilityRole="button" accessibilityLabel="Attach a file">
-            <Ionicons name="attach" size={22} color={c.primary} />
-          </Pressable>
-        }
-      >
-        {attachments.length === 0 ? (
-          <Pressable onPress={() => void attach()} style={[styles.dropzone, { borderColor: c.border }]} accessibilityRole="button">
-            <Ionicons name="cloud-upload-outline" size={20} color={c.textMuted} />
-            <Text style={[typography.callout, { color: c.textMuted }]}>{attaching ? 'Attaching…' : 'Attach files — PDFs, images, docs'}</Text>
-          </Pressable>
-        ) : (
-          attachments.map((a) => (
-            <Pressable
-              key={a.id}
-              onPress={() =>
-                void openAttachment(a.uri, a.mimeType).catch((e: unknown) => Alert.alert('Can’t open file', e instanceof Error ? e.message : String(e)))
-              }
-              onLongPress={() =>
-                Alert.alert('Remove attachment?', a.name, [
-                  { text: 'Cancel', style: 'cancel' },
-                  { text: 'Remove', style: 'destructive', onPress: () => void mutate((db) => removeAttachment(db, a.id)) },
-                ])
-              }
-              style={({ pressed }) => [styles.row, { borderColor: c.border }, pressed && { backgroundColor: c.fill }]}
-              accessibilityRole="button"
-              accessibilityHint="Opens the file. Long press to remove."
-            >
-              <Ionicons name={iconForMime(a.mimeType, a.name) as 'document-outline'} size={20} color={c.primary} />
-              <View style={styles.flex}>
-                <Text style={[typography.callout, { color: c.text }]} numberOfLines={1}>
-                  {a.name}
-                </Text>
-                <Text style={[typography.caption, { color: c.textMuted }]}>
-                  {formatBytes(a.sizeBytes)} · {format(a.createdAt, 'MMM d')}
-                </Text>
-              </View>
-              <Ionicons name="open-outline" size={16} color={c.textFaint} />
-            </Pressable>
-          ))
-        )}
-      </Section>
+          <Section
+            title={`Attachments${attachments.length ? ` · ${attachments.length}` : ''}`}
+            action={
+              <Pressable onPress={() => void attach()} disabled={attaching} hitSlop={10} accessibilityRole="button" accessibilityLabel="Attach a file">
+                <Ionicons name="attach" size={22} color={c.primary} />
+              </Pressable>
+            }
+          >
+            {attachments.length === 0 ? (
+              <Pressable onPress={() => void attach()} style={[styles.dropzone, { borderColor: c.border }]} accessibilityRole="button">
+                <Ionicons name="cloud-upload-outline" size={20} color={c.textMuted} />
+                <Text style={[typography.callout, { color: c.textMuted }]}>{attaching ? 'Attaching…' : 'Attach files — PDFs, images, docs'}</Text>
+              </Pressable>
+            ) : (
+              attachments.map((a) => (
+                <Pressable
+                  key={a.id}
+                  onPress={() =>
+                    void openAttachment(a.uri, a.mimeType).catch((e: unknown) => Alert.alert('Can’t open file', e instanceof Error ? e.message : String(e)))
+                  }
+                  onLongPress={() =>
+                    Alert.alert('Remove attachment?', a.name, [
+                      { text: 'Cancel', style: 'cancel' },
+                      { text: 'Remove', style: 'destructive', onPress: () => void mutate((db) => removeAttachment(db, a.id)) },
+                    ])
+                  }
+                  style={({ pressed }) => [styles.row, { borderColor: c.border }, pressed && { backgroundColor: c.fill }]}
+                  accessibilityRole="button"
+                  accessibilityHint="Opens the file. Long press to remove."
+                >
+                  <Ionicons name={iconForMime(a.mimeType, a.name) as 'document-outline'} size={20} color={c.primary} />
+                  <View style={styles.flex}>
+                    <Text style={[typography.callout, { color: c.text }]} numberOfLines={1}>
+                      {a.name}
+                    </Text>
+                    <Text style={[typography.caption, { color: c.textMuted }]}>
+                      {formatBytes(a.sizeBytes)} · {format(a.createdAt, 'MMM d')}
+                    </Text>
+                  </View>
+                  <Ionicons name="open-outline" size={16} color={c.textFaint} />
+                </Pressable>
+              ))
+            )}
+          </Section>
+        </>
+      )}
 
       {task.status === 0 && task.deletedAt === null ? (
         <Button

@@ -1,4 +1,6 @@
 // Quick sanity check for the NLP parser and recurrence engine: npx tsx scripts/nlp-check.ts
+import assert from 'node:assert/strict';
+
 import { parseTaskInput } from '../src/features/tasks/nlp/parseTaskInput';
 import { nextOccurrence, describeRRule } from '../src/features/tasks/recurrence';
 
@@ -16,11 +18,52 @@ const cases = [
 ];
 for (const c of cases) {
   const p = parseTaskInput(c, ref);
-  console.log(JSON.stringify({ in: c, title: p.title, due: fmt(p.dueAt), start: fmt(p.startAt), allDay: p.isAllDay, pri: p.priority, tags: p.tags, rrule: p.rrule, repeat: describeRRule(p.rrule), dur: p.durationMin, pomo: p.estimatedPomodoros, list: p.listName }));
+  console.log(
+    JSON.stringify({
+      in: c,
+      title: p.title,
+      due: fmt(p.dueAt),
+      start: fmt(p.startAt),
+      allDay: p.isAllDay,
+      pri: p.priority,
+      tags: p.tags,
+      rrule: p.rrule,
+      repeat: describeRRule(p.rrule),
+      dur: p.durationMin,
+      pomo: p.estimatedPomodoros,
+      list: p.listName,
+    }),
+  );
 }
 const fri = new Date(2026, 11, 18, 7, 0);
 console.log('MWF after Fri →', nextOccurrence('FREQ=WEEKLY;BYDAY=MO,WE,FR', fri)?.toString().slice(0, 21));
 console.log('Weekdays after Fri →', nextOccurrence('FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR', fri)?.toString().slice(0, 21));
-console.log('Biweekly MO after Wed →', nextOccurrence('FREQ=WEEKLY;INTERVAL=2;BYDAY=MO', new Date(2026, 11, 16, 8))?.toString().slice(0, 21));
-console.log('Monthly from Jan 31 →', nextOccurrence('FREQ=MONTHLY', new Date(2026, 0, 31))?.toString().slice(0, 21));
+console.log(
+  'Biweekly MO after Wed →',
+  nextOccurrence('FREQ=WEEKLY;INTERVAL=2;BYDAY=MO', new Date(2026, 11, 16, 8))
+    ?.toString()
+    .slice(0, 21),
+);
+console.log(
+  'Monthly from Jan 31 →',
+  nextOccurrence('FREQ=MONTHLY', new Date(2026, 0, 31))
+    ?.toString()
+    .slice(0, 21),
+);
 console.log('Until passed →', nextOccurrence('FREQ=DAILY;UNTIL=20261218', new Date(2026, 11, 18)));
+
+// Weekday lists, however they are separated, keep every day and leave a clean title.
+for (const [input, title, byDay] of [
+  ['Gym every Mon Wed Fri 7am #health', 'Gym', 'MO,WE,FR'],
+  ['Gym every mon, wed and fri 7am #health', 'Gym', 'MO,WE,FR'],
+  ['Read every tue thu', 'Read', 'TU,TH'],
+  ['Swim every sat & sun', 'Swim', 'SA,SU'],
+  ['Review every mon/fri', 'Review', 'MO,FR'],
+] as const) {
+  const p = parseTaskInput(input, ref);
+  assert.equal(p.title, title, input);
+  assert.equal(p.rrule, `FREQ=WEEKLY;BYDAY=${byDay}`, input);
+}
+// A day name inside another word is not a recurrence day.
+assert.equal(parseTaskInput('Run every monday sunset', ref).rrule, 'FREQ=WEEKLY;BYDAY=MO');
+console.log('All NLP assertions passed.');

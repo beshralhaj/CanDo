@@ -3,7 +3,7 @@ import { router, type Href } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useEffect } from 'react';
 import * as ScreenOrientation from 'expo-screen-orientation';
-import { AppState, Dimensions } from 'react-native';
+import { AppState, Dimensions, Platform } from 'react-native';
 
 import { registerBackgroundTasks } from '@/background/tasks';
 import { useAiKeysStore } from '@/features/ai/keyStore';
@@ -31,11 +31,15 @@ import { refreshWidgets } from '@/widget';
  * reminder scheduling, notification taps and action buttons, place checks, the focus timer,
  * calendar refresh, home-screen widget refresh, app-lock timing, attachment cleanup and achievements.
  */
+/** Phone-only services (widgets, geofences, background tasks, local files) are skipped in the desktop app. */
+const NATIVE = Platform.OS !== 'web';
+
 export function AppServices() {
   const db = useSQLiteContext();
 
   // Phones stay in portrait; tablets and iPads rotate freely (app.json allows every orientation).
   useEffect(() => {
+    if (!NATIVE) return;
     const { width, height } = Dimensions.get('screen');
     if (Math.min(width, height) < TABLET_MIN_SIDE) {
       ScreenOrientation.lockAsync(ScreenOrientation.OrientationLock.PORTRAIT_UP).catch(() => undefined);
@@ -44,13 +48,17 @@ export function AppServices() {
 
   // One-time startup work.
   useEffect(() => {
-    void configureNotifications().then(() => rescheduleNotifications(db));
-    void registerBackgroundTasks();
-    void checkPlacesNow(db);
-    void refreshWidgets(db);
+    void configureNotifications()
+      .then(() => rescheduleNotifications(db))
+      .catch(() => undefined);
     void useAiKeysStore.getState().refresh();
-    void sweepOrphanAttachmentFiles(db);
-    void sweepOrphanAudio(db);
+    if (NATIVE) {
+      void registerBackgroundTasks();
+      void checkPlacesNow(db);
+      void refreshWidgets(db);
+      void sweepOrphanAttachmentFiles(db);
+      void sweepOrphanAudio(db);
+    }
     setTimeout(() => void optimizeDb(db), 5000);
     void syncStaleSubscriptions(db).then(invalidateData);
     void autoSync(db, true);
@@ -71,8 +79,8 @@ export function AppServices() {
       if (state.version === prev.version) return;
       if (timer) clearTimeout(timer);
       timer = setTimeout(() => {
-        void rescheduleNotifications(db);
-        void refreshWidgets(db);
+        void rescheduleNotifications(db).catch(() => undefined);
+        if (NATIVE) void refreshWidgets(db);
       }, 1500);
       scheduleSync();
     });

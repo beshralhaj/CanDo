@@ -1,6 +1,7 @@
 import Constants from 'expo-constants';
+import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Logo } from '@/components/Logo';
 import { Card } from '@/components/ui/Card';
@@ -13,6 +14,7 @@ import { useAiPrefsStore } from '@/features/ai/aiPrefsStore';
 import { useAiKeysStore } from '@/features/ai/keyStore';
 import { PROVIDERS } from '@/features/ai/providers';
 import { findPreset } from '@/theme/presets';
+import { SWATCHES } from '@/theme/swatches';
 import { useThemeStore } from '@/stores/themeStore';
 import { spacing, typography } from '@/theme/tokens';
 import { useTheme } from '@/theme/useTheme';
@@ -71,21 +73,25 @@ export default function SettingsScreen() {
         />
         <ListItem
           title="Account & sync"
-          subtitle={accountEmail ?? 'Sync your tasks across phones and tablets'}
+          subtitle={accountEmail ?? 'Sync your tasks across your devices'}
           icon="person-circle-outline"
           tint={c.info}
           chevron
           onPress={() => router.push('/settings/account')}
+          last={Platform.OS === 'web'}
         />
-        <ListItem
-          title="Google Calendar"
-          subtitle={googleAccount() ?? 'Show your Google calendars'}
-          icon="logo-google"
-          tint={c.primary}
-          chevron
-          last
-          onPress={() => router.push('/settings/google')}
-        />
+        {/* Google sign-in is a phone-only native module; the desktop app subscribes to calendars by .ics link instead. */}
+        {Platform.OS === 'web' ? null : (
+          <ListItem
+            title="Google Calendar"
+            subtitle={googleAccount() ?? 'Show your Google calendars'}
+            icon="logo-google"
+            tint={c.primary}
+            chevron
+            last
+            onPress={() => router.push('/settings/google')}
+          />
+        )}
       </Card>
 
       <SectionHeader title="Privacy & data" />
@@ -125,16 +131,47 @@ export default function SettingsScreen() {
         <ListItem title="Templates" icon="copy-outline" chevron last onPress={() => router.push('/templates')} />
       </Card>
 
+      <SectionHeader title="About" />
+      <Card>
+        <ListItem
+          title="Follow CanDo on Instagram"
+          subtitle={`@${INSTAGRAM}`}
+          icon="logo-instagram"
+          tint={INSTAGRAM_TINT}
+          chevron
+          onPress={() => void Linking.openURL(`https://www.instagram.com/${INSTAGRAM}/`)}
+        />
+        <ListItem
+          title="Source code & releases"
+          subtitle="github.com/beshralhaj/CanDo"
+          icon="logo-github"
+          chevron
+          last
+          onPress={() => void Linking.openURL('https://github.com/beshralhaj/CanDo')}
+        />
+      </Card>
+
       <View style={styles.about}>
         <Logo size={44} tile />
         <Text style={[typography.bodyStrong, { color: c.text }]}>CanDo {Constants.expoConfig?.version ?? ''}</Text>
         <Text style={[typography.caption, styles.center, { color: c.textMuted }]}>
           Offline-first and open source. Your data stays on this device unless you export it or ask Kova.
         </Text>
+        <Text
+          style={[typography.caption, { color: c.textFaint }]}
+          onPress={() => void Linking.openURL(`https://www.instagram.com/${INSTAGRAM}/`)}
+          accessibilityRole="link"
+        >
+          @{INSTAGRAM}
+        </Text>
       </View>
     </ScrollView>
   );
 }
+
+const INSTAGRAM = 'can.do.app';
+/** Instagram's pink from the shared swatches, so the icon reads on both themes. */
+const INSTAGRAM_TINT = SWATCHES[8];
 
 const styles = StyleSheet.create({
   center: { textAlign: 'center' },

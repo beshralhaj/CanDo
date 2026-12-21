@@ -2,6 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { memo, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { contextMenu } from '@/components/ui/contextMenu';
+
 import { formatDue, formatDuration } from '@/features/tasks/format';
 import type { TaskListItem } from '@/features/tasks/types';
 import { borderWidth, fontSize, radius, size, spacing } from '@/theme/tokens';
@@ -67,6 +69,7 @@ function TaskRowComponent({ task, showList = false, trashed = false, onToggle, o
     <Pressable
       onPress={() => onPress(task)}
       onLongPress={onLongPress ? () => onLongPress(task) : undefined}
+      {...contextMenu(onLongPress ? () => onLongPress(task) : undefined)}
       style={({ pressed }) => [
         styles.row,
         {

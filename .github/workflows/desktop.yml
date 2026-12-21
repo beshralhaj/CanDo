@@ -1,0 +1,88 @@
+# Builds the desktop app (Tauri) on free GitHub-hosted machines:
+# Windows (.exe installer), macOS (.dmg, Apple Silicon + Intel in one) and Linux (.AppImage and .deb).
+# The builds are unsigned, like the .ipa: see the README for the one-time "run anyway" step on each system.
+# Run it from the Actions tab ("Run workflow"), optionally naming a release tag to attach the files to.
+name: Desktop build
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Release tag to attach the installers to (e.g. v0.5.0). Leave empty to only keep them as build artifacts.
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: windows
+            args: --bundles nsis
+          - os: macos-26
+            name: macos
+            args: --bundles dmg --target universal-apple-darwin
+          - os: ubuntu-22.04
+            name: linux
+            args: --bundles appimage,deb
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24.22.1
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.name == 'macos' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Linux build libraries
+        if: matrix.name == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf libssl-dev libdbus-1-dev
+
+      - run: npm ci
+
+      - name: Build
+        run: npx --yes @tauri-apps/cli@^2 build ${{ matrix.args }}
+        env:
+          CI: 1
+
+      - name: Collect installers
+        shell: bash
+        run: |
+          VERSION=$(node -p "require('./app.json').expo.version")
+          mkdir out
+          B=src-tauri/target
+          case "${{ matrix.name }}" in
+            windows) cp $B/release/bundle/nsis/*.exe "out/CanDo-v$VERSION-windows-setup.exe" ;;
+            macos)   cp $B/universal-apple-darwin/release/bundle/dmg/*.dmg "out/CanDo-v$VERSION-macos.dmg" ;;
+            linux)   cp $B/release/bundle/appimage/*.AppImage "out/CanDo-v$VERSION-linux.AppImage"
+                     cp $B/release/bundle/deb/*.deb "out/CanDo-v$VERSION-linux.deb" ;;
+          esac
+          ls -l out
+          if command -v sha256sum >/dev/null; then sha256sum out/*; else shasum -a 256 out/*; fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CanDo-${{ matrix.name }}
+          path: out/*
+
+      - name: Attach to release
+        if: ${{ inputs.release_tag != '' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ inputs.release_tag }}" out/* --clobber
