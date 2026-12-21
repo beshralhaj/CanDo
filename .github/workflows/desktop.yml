@@ -58,7 +58,7 @@ jobs:
       - name: Build
         run: npx --yes @tauri-apps/cli@^2 build ${{ matrix.args }}
         env:
-          CI: 1
+          CI: true
 
       - name: Collect installers
         shell: bash
